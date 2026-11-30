@@ -1,0 +1,456 @@
+{
+  "scenarios": [
+    {
+      "scenario": "1. Successful protocol run (alice -> bob)",
+      "expected": "access_success",
+      "result": "access_success",
+      "pass": true
+    },
+    {
+      "scenario": "2. Unauthorized download from cloud",
+      "expected": "access_denied",
+      "result": "access_denied",
+      "pass": true
+    },
+    {
+      "scenario": "3. Valid request forwarded to another user",
+      "expected": "misdirected_request",
+      "result": "misdirected_request",
+      "pass": true
+    },
+    {
+      "scenario": "4. Request redirected (R changed to eve)",
+      "expected": "invalid_signature",
+      "result": "invalid_signature",
+      "pass": true
+    },
+    {
+      "scenario": "5. Wrapped key substituted in request",
+      "expected": "invalid_signature",
+      "result": "invalid_signature",
+      "pass": true
+    },
+    {
+      "scenario": "6. Sender impersonation (eve signs as alice)",
+      "expected": "invalid_signature",
+      "result": "invalid_signature",
+      "pass": true
+    },
+    {
+      "scenario": "7. Replay of an already processed request",
+      "expected": "replay",
+      "result": "replay",
+      "pass": true
+    },
+    {
+      "scenario": "8. Expired request (TS = now - 10 min)",
+      "expected": "expired_request",
+      "result": "expired_request",
+      "pass": true
+    },
+    {
+      "scenario": "9. Tampered ciphertext (C[0] XOR 0xFF)",
+      "expected": "tamper_detected",
+      "result": "tamper_detected",
+      "pass": true
+    },
+    {
+      "scenario": "10. Revoked user processes a pending request",
+      "expected": "access_denied",
+      "result": "access_denied",
+      "pass": true
+    },
+    {
+      "scenario": "11. Revoked user's old key on rotated file",
+      "expected": "tamper_detected",
+      "result": "tamper_detected",
+      "pass": true
+    },
+    {
+      "scenario": "12. Remaining user opens rotated file",
+      "expected": "access_success",
+      "result": "access_success",
+      "pass": true
+    },
+    {
+      "scenario": "13. Repeated failed access raises an alert",
+      "expected": "alert_raised",
+      "result": "alert_raised",
+      "pass": true
+    },
+    {
+      "scenario": "14. Recipient re-opens file using stored WK",
+      "expected": "access_success",
+      "result": "access_success",
+      "pass": true
+    },
+    {
+      "scenario": "15. Normal sharing session raises no anomaly",
+      "expected": "no_alert",
+      "result": "no_alert",
+      "pass": true
+    },
+    {
+      "scenario": "16. Compromised account bulk read is flagged",
+      "expected": "anomaly_alert",
+      "result": "anomaly_alert",
+      "pass": true
+    },
+    {
+      "scenario": "17. Revoked user replays old share request to platform",
+      "expected": "replay",
+      "result": "replay",
+      "pass": true
+    },
+    {
+      "scenario": "18. Pending request survives another user's revocation",
+      "expected": "access_success",
+      "result": "access_success",
+      "pass": true
+    }
+  ],
+  "events": [
+    {
+      "time": 1795984250.2496972,
+      "event": "upload",
+      "user": "alice",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2538025,
+      "event": "share_request",
+      "user": "alice",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "to bob",
+      "actor": null
+    },
+    {
+      "time": 1795984250.253812,
+      "event": "access_success",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2560694,
+      "event": "access_denied",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "no wrapped key / revoked",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2561295,
+      "event": "misdirected_request",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "request not addressed to this user",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.258412,
+      "event": "invalid_signature",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "signature verification failed",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.2607322,
+      "event": "invalid_signature",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "signature verification failed",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.26459,
+      "event": "invalid_signature",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "signature verification failed",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.2647102,
+      "event": "replay",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "MID 7031c6c3 already used",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.266906,
+      "event": "expired_request",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "request age 600s > 300s",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.2692041,
+      "event": "share_request",
+      "user": "alice",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "to carol",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2692103,
+      "event": "tamper_detected",
+      "user": "carol",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "GCM authentication tag failed",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.2731314,
+      "event": "share_request",
+      "user": "alice",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "to carol",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2731338,
+      "event": "access_success",
+      "user": "carol",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2784512,
+      "event": "revoke",
+      "user": "alice",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "revoked carol; key rotated",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2784543,
+      "event": "access_denied",
+      "user": "carol",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "access revoked",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984250.2795913,
+      "event": "access_success",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2796118,
+      "event": "access_denied",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "no wrapped key / revoked",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2796223,
+      "event": "access_denied",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "no wrapped key / revoked",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2796302,
+      "event": "access_denied",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "no wrapped key / revoked",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2797358,
+      "event": "upload",
+      "user": "alice",
+      "file_id": "3cc2ca7d-5d84-4f1a-926f-e9190420e50b",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2819042,
+      "event": "share_request",
+      "user": "alice",
+      "file_id": "3cc2ca7d-5d84-4f1a-926f-e9190420e50b",
+      "detail": "to bob",
+      "actor": null
+    },
+    {
+      "time": 1795984250.2829022,
+      "event": "access_success",
+      "user": "bob",
+      "file_id": "3cc2ca7d-5d84-4f1a-926f-e9190420e50b",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984252.1553047,
+      "event": "upload",
+      "user": "alice",
+      "file_id": "1e82153d-fdc4-4528-8ad4-e797cff0c6cd",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984252.1586292,
+      "event": "share_request",
+      "user": "alice",
+      "file_id": "1e82153d-fdc4-4528-8ad4-e797cff0c6cd",
+      "detail": "to carol",
+      "actor": null
+    },
+    {
+      "time": 1795984252.1602175,
+      "event": "revoke",
+      "user": "alice",
+      "file_id": "1e82153d-fdc4-4528-8ad4-e797cff0c6cd",
+      "detail": "revoked carol; key rotated",
+      "actor": null
+    },
+    {
+      "time": 1795984252.160222,
+      "event": "replay",
+      "user": "alice",
+      "file_id": "1e82153d-fdc4-4528-8ad4-e797cff0c6cd",
+      "detail": "MID 70603d99 already used at the platform",
+      "actor": "alice"
+    },
+    {
+      "time": 1795984252.1605253,
+      "event": "upload",
+      "user": "alice",
+      "file_id": "f6979e5b-b0a5-4252-ba6d-cb520bdbcdb5",
+      "detail": "",
+      "actor": null
+    },
+    {
+      "time": 1795984252.1637115,
+      "event": "share_request",
+      "user": "alice",
+      "file_id": "f6979e5b-b0a5-4252-ba6d-cb520bdbcdb5",
+      "detail": "to carol",
+      "actor": null
+    },
+    {
+      "time": 1795984252.1669257,
+      "event": "share_request",
+      "user": "alice",
+      "file_id": "f6979e5b-b0a5-4252-ba6d-cb520bdbcdb5",
+      "detail": "to bob",
+      "actor": null
+    },
+    {
+      "time": 1795984252.1685526,
+      "event": "revoke",
+      "user": "alice",
+      "file_id": "f6979e5b-b0a5-4252-ba6d-cb520bdbcdb5",
+      "detail": "revoked carol; key rotated",
+      "actor": null
+    },
+    {
+      "time": 1795984252.1685574,
+      "event": "access_success",
+      "user": "bob",
+      "file_id": "f6979e5b-b0a5-4252-ba6d-cb520bdbcdb5",
+      "detail": "",
+      "actor": null
+    }
+  ],
+  "alerts": [
+    {
+      "time": 1795984250.258412,
+      "event": "invalid_signature",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "signature verification failed",
+      "actor": "alice",
+      "severity": "HIGH",
+      "rule": "invalid_signature reported by eve"
+    },
+    {
+      "time": 1795984250.2607322,
+      "event": "invalid_signature",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "signature verification failed",
+      "actor": "alice",
+      "severity": "HIGH",
+      "rule": "invalid_signature reported by bob"
+    },
+    {
+      "time": 1795984250.26459,
+      "event": "invalid_signature",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "signature verification failed",
+      "actor": "alice",
+      "severity": "HIGH",
+      "rule": "invalid_signature reported by bob"
+    },
+    {
+      "time": 1795984250.2647102,
+      "event": "replay",
+      "user": "bob",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "MID 7031c6c3 already used",
+      "actor": "alice",
+      "severity": "HIGH",
+      "rule": "replay reported by bob"
+    },
+    {
+      "time": 1795984250.2692103,
+      "event": "tamper_detected",
+      "user": "carol",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "GCM authentication tag failed",
+      "actor": "alice",
+      "severity": "HIGH",
+      "rule": "tamper_detected reported by carol"
+    },
+    {
+      "time": 1795984250.2796223,
+      "event": "access_denied",
+      "user": "eve",
+      "file_id": "824aa3d1-89fd-4e02-93a9-0512354bb5ba",
+      "detail": "no wrapped key / revoked",
+      "actor": null,
+      "severity": "MEDIUM",
+      "rule": "3 failed access attempts by eve within 60s"
+    },
+    {
+      "time": 1795984252.139715,
+      "event": "behavioural_anomaly",
+      "user": "bob",
+      "file_id": null,
+      "detail": "\u0645\u062a\u0648\u0633\u0637 \u0645\u0631\u0627\u062a \u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0648\u0627\u062d\u062f: 16 \u00b7 \u0639\u062f\u062f \u0645\u0631\u0627\u062a \u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641\u0627\u062a: 33 \u062e\u0644\u0627\u0644 5 \u062f\u0642\u0627\u0626\u0642",
+      "severity": "ANOMALY",
+      "reasons": [
+        "\u0645\u062a\u0648\u0633\u0637 \u0645\u0631\u0627\u062a \u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0648\u0627\u062d\u062f: 16",
+        "\u0639\u062f\u062f \u0645\u0631\u0627\u062a \u0641\u062a\u062d \u0627\u0644\u0645\u0644\u0641\u0627\u062a: 33 \u062e\u0644\u0627\u0644 5 \u062f\u0642\u0627\u0626\u0642"
+      ],
+      "score": 0.647,
+      "rule": "Isolation Forest: anomalous behaviour of bob (score 0.65 >= 0.62)"
+    },
+    {
+      "time": 1795984252.160222,
+      "event": "replay",
+      "user": "alice",
+      "file_id": "1e82153d-fdc4-4528-8ad4-e797cff0c6cd",
+      "detail": "MID 70603d99 already used at the platform",
+      "actor": "alice",
+      "severity": "HIGH",
+      "rule": "replay reported by alice"
+    }
+  ]
+}

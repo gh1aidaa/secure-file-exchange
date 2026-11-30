@@ -1,0 +1,124 @@
+% ------------------------------------------------------------------
+% Subsection for Section V (Evaluation): anomaly-based threat detection.
+% Needs: \usepackage{graphicx,booktabs}; figure file fig_detection_per_attack.pdf
+% Numbers: evaluation/results/*.csv (python evaluation/run.py 5)
+% ------------------------------------------------------------------
+\subsection{Anomaly-Based Threat Detection}
+\label{sec:eval-anomaly}
+
+The analyzer in Section~IV raises an alert on every cryptographic violation
+(invalid signature, replay, failed GCM tag) and on $N{=}3$ failed access attempts
+by one user within $T{=}60$\,s. These rules cannot see misuse in which every
+request is individually valid, or in which failures are spread out over time.
+We therefore added an unsupervised behavioural detector to the system. It reads
+only the audit log and runs live in the prototype's Security Center. This
+subsection evaluates it against the existing rules.
+
+\subsubsection{Data generation}
+No public dataset contains audit logs of this protocol, so we generated them
+by driving the actual prototype (\texttt{protocol.py}) with a simulated
+population. All events come from the real checks: signatures are verified,
+ciphertexts are decrypted and MIDs are checked. The simulator decides only who
+acts and when. Each run covers 8\,h of simulated time with 40 legitimate users
+and 4 external accounts. Legitimate users upload, share, re-open and revoke
+files. They are idle for 15\,min on average between actions, and a quarter of
+their actions start a short working session of 2--6 further actions 10--60\,s
+apart. The benign traffic also contains realistic noise: 3\% of shares are
+processed after the freshness window because the recipient was offline, and
+30\% of revoked users try once more to open the file.
+
+Seven attack campaigns were injected, eight times each per run. Three are
+\emph{cryptographic violations}: forged sharing requests, replay of a fresh
+captured request, and ciphertext tampering. Four are \emph{behavioural
+misuse}: fast probing of files without access (one attempt every 3--15\,s),
+slow probing (every 70--200\,s), a revoked user who keeps retrying
+(every 65--140\,s), and a compromised account that bulk-reads every file it
+can open. Ground-truth labels are stored outside the log and used only for
+scoring.
+
+\subsubsection{Features and model}
+The unit of analysis is one user in one 5-minute window. For each unit we
+compute eight behavioural features: the number of successful reads, the
+number of distinct files, the average number of reads per file, the number of
+upload, share and revoke operations, the number of denied accesses, the number
+of requests rejected by the cryptographic checks, the ratio of failed events,
+and the number of failures in the last 30\,min (the current window and the
+five before it). Counts are $\log(1{+}x)$-transformed. We used an Isolation
+Forest with 200 trees. It is trained without labels on the first 4\,h of each
+run and tested on the last 4\,h. The alert threshold is fixed on the training
+data as the top 5\% of anomaly scores. We report three detectors:
+\emph{Rules} (the existing analyzer), \emph{IForest}, and \emph{Hybrid} (an
+alert from either). All results are the mean $\pm$ standard deviation over
+five runs with different random seeds.
+
+\subsubsection{Results}
+Each run produced $4822 \pm 68$ events and about 1016 test windows, of which
+$6.2\%$ were attack windows. Table~\ref{tab:anomaly} summarises the results.
+The rules almost never raised a false alarm, but they caught only 28\% of
+attack windows. The Isolation Forest alone reached a ROC-AUC of
+$0.988 \pm 0.004$ and a recall of 78\%. Combined with the rules, recall rose
+to 84\% at a false-positive rate of 1.7\%. Training took $181 \pm 44$\,ms and
+scoring took about $16\,\mu$s per window, so the detector adds negligible
+cost.
+
+\begin{table}[t]
+\centering
+\caption{Detection on the test half (mean $\pm$ std over 5 runs).}
+\label{tab:anomaly}
+\begin{tabular}{lcccc}
+\toprule
+Detector & Precision & Recall & F1 & FPR \\
+\midrule
+Rules   & $0.94 \pm 0.10$ & $0.28 \pm 0.06$ & $0.43 \pm 0.08$ & $0.001$ \\
+IForest & $0.76 \pm 0.08$ & $0.78 \pm 0.12$ & $0.77 \pm 0.08$ & $0.017$ \\
+Hybrid  & $0.77 \pm 0.07$ & $0.84 \pm 0.07$ & $0.80 \pm 0.05$ & $0.017$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_detection_per_attack.pdf}
+\caption{Detection rate per attack type (mean over 5 runs; error bars show
+one standard deviation).}
+\label{fig:anomaly}
+\end{figure*}
+
+Fig.~\ref{fig:anomaly} shows that the two detectors complement each other.
+The rules detect every forgery, replay and tampering attempt, since each one
+produces an event that never occurs in benign use. The Isolation Forest is
+weaker on these attacks, especially tampering (47\%): a single failure in an
+otherwise normal window is not always unusual enough. On the other hand, the
+rules miss behavioural misuse almost entirely. They detected none of the bulk
+reads, because every one of them succeeds, and none of the slow probes, which
+stay below the $N$-in-$T$ threshold. The Isolation Forest detected 79\% of
+bulk reads, 76\% of slow probes and 86\% of revoked-user retries. These
+windows stand out through the read volume, the reads per file and the
+30-minute failure history.
+
+\subsubsection{Integration in the prototype}
+The same detector class is used by the web interface. At start-up, the server
+fits the Isolation Forest on the unlabelled training windows of the five runs
+(4940 windows, about 0.2\,s). It then scores the current 5-minute window of
+every active user whenever the Security Center is refreshed and after every
+simulated attack. A window above the threshold raises an \texttt{ANOMALY}
+alert. The alert appears next to the rule-based alerts, with the features
+that exceed the normal range (e.g.\ ``31 reads of the same file in 5
+minutes''). We added an eighth attack to the simulator, a compromised account
+that reads its authorized files 30 times. All of its requests pass the seven
+checks and the rules raise no alert, but the detector flags the account.
+Scenarios 15 and 16 of the test suite check this behaviour: a normal sharing
+session raises no anomaly, and the bulk read is flagged.
+
+\subsubsection{Limitations}
+The logs are synthetic, and the attack patterns and features were designed
+by us. The results therefore show that the approach is feasible; they do not
+measure performance on real traffic. The variance across runs is high for
+the rarer attack types (e.g.\ tampering, $0.47 \pm 0.36$) because each test
+half contains only a few such windows. The 5\% alert budget is a deployment
+choice that trades precision against recall. Because the windows are aligned
+to the clock, an attack that crosses a window boundary is split between two
+windows. Finally, the model learns normal behaviour from the simulated
+population, so a very active legitimate user can exceed the threshold.
+Training on real audit logs and updating the model online are left for
+future work.

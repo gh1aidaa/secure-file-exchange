@@ -1,0 +1,6 @@
+cryptography
+numpy
+scikit-learn
+# only needed for evaluation/ (run.py, plot.py)
+pandas
+matplotlib

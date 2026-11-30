@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 6.5v15L16 30 4 23.5v-15z' fill='%23070D1A' stroke='%2322D3EE' stroke-width='2'/%3E%3Ccircle cx='16' cy='14' r='3' fill='%2322D3EE'/%3E%3Cpath d='M14.6 16h2.8l1 6h-4.8z' fill='%2322D3EE'/%3E%3C/svg%3E">
+<title>سِرّ · SIRR — تبادل الملفات بثقة صفرية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =========================================================================
+   SIRR · design tokens
+   ========================================================================= */
+:root{
+  --bg:#070D1A; --bg-2:#0A1324; --bg-3:#0E1A30;
+  --glass:rgba(148,197,255,.045); --glass-2:rgba(148,197,255,.075); --glass-hi:rgba(148,197,255,.11);
+  --line:rgba(148,197,255,.12); --line-2:rgba(148,197,255,.2);
+  --text:#E6EDF7; --text-2:#9AABC4; --text-3:#64748B;
+  --cyan:#22D3EE; --cyan-d:rgba(34,211,238,.14); --cyan-g:rgba(34,211,238,.35);
+  --teal:#2DD4BF; --teal-d:rgba(45,212,191,.14);
+  --blue:#60A5FA; --blue-d:rgba(96,165,250,.14);
+  --violet:#A78BFA; --violet-d:rgba(167,139,250,.15);
+  --amber:#F59E0B; --amber-d:rgba(245,158,11,.14);
+  --red:#F43F5E; --red-d:rgba(244,63,94,.14);
+  --gold:#FACC15;
+  --r-sm:8px; --r:12px; --r-lg:16px; --r-xl:22px;
+  --font:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(34,211,238,.10),transparent 60%),
+    radial-gradient(700px 500px at 0% 110%,rgba(96,165,250,.08),transparent 60%),
+    linear-gradient(rgba(148,197,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg,rgba(148,197,255,.035) 1px,transparent 1px) 0 0/44px 44px;}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:8px}
+h1,h2,h3,h4{margin:0;font-weight:600;line-height:1.3}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-size:12px;letter-spacing:.01em}
+.muted{color:var(--text-2)} .faint{color:var(--text-3)}
+.en{font-size:11.5px;color:var(--text-3);direction:ltr;unicode-bidi:isolate;font-weight:500}
+bdi{unicode-bidi:isolate}
+.hidden{display:none!important}
+svg{direction:ltr}
+
+/* =========================================================================
+   primitives
+   ========================================================================= */
+.glass{background:linear-gradient(180deg,var(--glass-2),var(--glass));border:1px solid var(--line);border-radius:var(--r-lg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 40px -24px rgba(0,0,0,.6)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:10px;padding:9px 16px;font-weight:600;font-size:13.5px;transition:all .18s var(--ease);white-space:nowrap;text-decoration:none;color:inherit}
+.btn svg{flex:none}
+.btn.primary{background:linear-gradient(135deg,#22D3EE,#2DD4BF);color:#03202A;box-shadow:0 0 0 1px rgba(34,211,238,.4),0 8px 24px -8px var(--cyan-g)}
+.btn.primary:hover{filter:brightness(1.08);box-shadow:0 0 0 1px rgba(34,211,238,.6),0 10px 30px -6px var(--cyan-g)}
+.btn.ghost{background:var(--glass);border-color:var(--line-2);color:var(--text)}
+.btn.ghost:hover{background:var(--glass-hi);border-color:rgba(34,211,238,.4)}
+.btn.danger{background:linear-gradient(135deg,#F43F5E,#E11D48);color:#fff;box-shadow:0 8px 24px -10px rgba(244,63,94,.6)}
+.btn.danger:hover{filter:brightness(1.08)}
+.btn.attack{background:var(--red-d);border-color:rgba(244,63,94,.35);color:#FDA4AF}
+.btn.attack:hover{background:rgba(244,63,94,.24);color:#fff}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.chip i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.chip.cyan{background:var(--cyan-d);color:var(--cyan);border-color:rgba(34,211,238,.25)}
+.chip.teal{background:var(--teal-d);color:var(--teal);border-color:rgba(45,212,191,.25)}
+.chip.red{background:var(--red-d);color:#FB7185;border-color:rgba(244,63,94,.3)}
+.chip.amber{background:var(--amber-d);color:#FBBF24;border-color:rgba(245,158,11,.3)}
+.chip.violet{background:var(--violet-d);color:var(--violet);border-color:rgba(167,139,250,.28)}
+.chip.dim{background:var(--glass);color:var(--text-2);border-color:var(--line)}
+.av{width:34px;height:34px;border-radius:11px;display:inline-grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:13px;color:#06101F;flex:none;position:relative}
+.av.sm{width:26px;height:26px;border-radius:8px;font-size:11px}
+.av.lg{width:52px;height:52px;border-radius:16px;font-size:20px}
+.stack{display:flex}
+.stack .av{margin-inline-start:-7px;box-shadow:0 0 0 2px var(--bg-2)}
+.stack .av:first-child{margin-inline-start:0}
+.empty{padding:40px 20px;text-align:center;color:var(--text-2)}
+.empty .ic{width:58px;height:58px;margin:0 auto 14px;border-radius:18px;display:grid;place-items:center;background:var(--cyan-d);color:var(--cyan);border:1px solid rgba(34,211,238,.25)}
+.empty h3{color:var(--text);font-size:16px;margin-bottom:4px}
+.empty p{margin:0 auto 16px;max-width:44ch;font-size:13.5px}
+.spinner{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulseGlow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.select{background:var(--bg-3);border:1px solid var(--line-2);border-radius:10px;padding:8px 12px;color:var(--text);min-width:160px}
+.select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-d)}
+
+/* =========================================================================
+   login
+   ========================================================================= */
+.login{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:1.05fr 1fr;background:var(--bg)}
+.login::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 500px at 75% 40%,rgba(34,211,238,.12),transparent 65%);pointer-events:none}
+.login-art{position:relative;display:grid;place-items:center;overflow:hidden;border-inline-start:1px solid var(--line)}
+.login-art svg{width:min(560px,90%);height:auto}
+.ring{transform-origin:280px 280px;animation:spin 40s linear infinite}
+.ring.r2{animation-duration:60s;animation-direction:reverse}
+.ring.r3{animation-duration:24s}
+.login-form{position:relative;display:flex;flex-direction:column;justify-content:center;padding:56px clamp(24px,6vw,88px);gap:26px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-name{font-size:24px;font-weight:700;letter-spacing:.01em}
+.brand-sub{font-size:11.5px;color:var(--text-3);direction:ltr;letter-spacing:.12em;font-weight:500}
+.login h1{font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25}
+.login h1 span{color:var(--cyan)}
+.login .lead{color:var(--text-2);max-width:48ch;margin:-12px 0 0;font-size:15px}
+.accounts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:560px}
+.account{display:flex;align-items:center;gap:12px;text-align:start;padding:14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);transition:all .2s var(--ease)}
+.account:hover{border-color:rgba(34,211,238,.45);background:var(--glass-2);transform:translateY(-2px);box-shadow:0 12px 30px -16px var(--cyan-g)}
+.account.attacker:hover{border-color:rgba(244,63,94,.5);box-shadow:0 12px 30px -16px rgba(244,63,94,.6)}
+.account b{display:block;font-family:var(--mono);font-size:14px;direction:ltr;text-align:right}
+.account small{display:block;color:var(--text-2);font-size:12.5px}
+.login-foot{display:flex;gap:18px;flex-wrap:wrap;color:var(--text-3);font-size:12px}
+.login-foot span{display:flex;align-items:center;gap:6px}
+
+/* =========================================================================
+   shell
+   ========================================================================= */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:20px 14px;border-inline-end:1px solid var(--line);background:linear-gradient(180deg,rgba(10,19,36,.85),rgba(7,13,26,.9));backdrop-filter:blur(12px)}
+.side .brand{padding:4px 8px 22px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav a{position:relative;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;color:var(--text-2);text-decoration:none;font-weight:500;transition:all .15s}
+.nav a svg{color:var(--text-3);transition:color .15s}
+.nav a:hover{background:var(--glass);color:var(--text)}
+.nav a[aria-current="page"]{background:linear-gradient(90deg,transparent,var(--cyan-d));color:var(--text);box-shadow:inset 0 0 0 1px rgba(34,211,238,.18)}
+.nav a[aria-current="page"]::before{content:"";position:absolute;inset-inline-start:-14px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.nav a[aria-current="page"] svg{color:var(--cyan)}
+.nav .badge{margin-inline-start:auto;min-width:20px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;text-align:center;background:var(--cyan);color:#03202A}
+.nav .badge.red{background:var(--red);color:#fff;box-shadow:0 0 12px rgba(244,63,94,.6)}
+.nav .tag{margin-inline-start:auto;font-size:10.5px;color:var(--amber);border:1px solid rgba(245,158,11,.35);border-radius:6px;padding:0 6px}
+.nav-label{font-size:11px;color:var(--text-3);padding:16px 12px 6px;font-weight:600}
+.side-user{margin-top:auto;padding:12px;border-radius:14px;background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.side-user b{display:block;font-family:var(--mono);font-size:13.5px;direction:ltr;text-align:right}
+.side-user small{display:block;color:var(--text-3);font-size:11.5px}
+.icon-btn{background:none;border:1px solid transparent;border-radius:9px;padding:7px;color:var(--text-2);display:grid;place-items:center;transition:all .15s}
+.icon-btn:hover{background:var(--glass-hi);color:var(--text);border-color:var(--line)}
+
+main{min-width:0;position:relative}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;padding:16px 32px;background:rgba(7,13,26,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.topbar h1{font-size:20px}
+.topbar p{margin:0;color:var(--text-3);font-size:12.5px}
+.topbar .right{margin-inline-start:auto;display:flex;align-items:center;gap:10px}
+.posture{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 14px;border-radius:999px;border:1px solid rgba(45,212,191,.3);background:var(--teal-d);font-size:12.5px;font-weight:600;color:var(--teal)}
+.posture .dot{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 0 currentColor;animation:ping 2s infinite}
+.posture.hot{color:#FB7185;border-color:rgba(244,63,94,.4);background:var(--red-d)}
+@keyframes ping{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.clock{font-family:var(--mono);font-size:12px;color:var(--text-3);direction:ltr}
+.menu-btn{display:none}
+.page{padding:28px 32px 72px;max-width:1360px;animation:fadeUp .35s var(--ease)}
+.section-title{display:flex;align-items:baseline;gap:10px;margin:28px 0 14px}
+.section-title h2{font-size:16px}
+.section-title .en{margin-inline-start:4px}
+.section-title .end{margin-inline-start:auto}
+
+/* =========================================================================
+   My Files
+   ========================================================================= */
+.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}
+.chamber{position:relative;overflow:hidden;padding:26px;display:flex;gap:22px;align-items:center;min-height:200px}
+.chamber::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at 15% 50%,rgba(34,211,238,.12),transparent 70%);pointer-events:none}
+.dropzone{position:relative;z-index:1;flex:none;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:transform .2s var(--ease)}
+.dropzone:hover,.dropzone.over{transform:scale(1.04)}
+.dropzone svg.rings{position:absolute;inset:0;width:100%;height:100%}
+.dropzone .core{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(34,211,238,.2),rgba(45,212,191,.1));border:1px solid rgba(34,211,238,.4);color:var(--cyan);box-shadow:0 0 30px -6px var(--cyan-g)}
+.dropzone.over .core{background:rgba(34,211,238,.3)}
+.chamber-text{position:relative;z-index:1}
+.chamber-text h2{font-size:19px;margin-bottom:6px}
+.chamber-text p{margin:0 0 16px;color:var(--text-2);max-width:46ch}
+.chamber-text .row{display:flex;gap:8px;flex-wrap:wrap}
+.chamber-specs{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--text-3)}
+.chamber-specs span{display:flex;align-items:center;gap:6px}
+.chamber-specs b{color:var(--text-2);font-weight:500;font-family:var(--mono);direction:ltr}
+
+.shield-card{padding:22px;display:flex;align-items:center;gap:18px}
+.shield-card svg{flex:none}
+.shield-card h3{font-size:15px;margin-bottom:2px}
+.shield-stats{display:grid;gap:6px;margin-top:10px;font-size:13px}
+.shield-stats div{display:flex;align-items:center;gap:8px;color:var(--text-2)}
+.shield-stats b{color:var(--text);font-family:var(--mono);min-width:22px}
+.shield-stats i{width:8px;height:8px;border-radius:2px}
+
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.file{position:relative;padding:18px;cursor:pointer;transition:all .2s var(--ease);overflow:hidden}
+.file::before{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.14),transparent 70%);transition:opacity .2s;opacity:.6}
+.file:hover{border-color:rgba(34,211,238,.35);transform:translateY(-2px);box-shadow:0 18px 40px -22px var(--cyan-g)}
+.file.bad{border-color:rgba(244,63,94,.4)}
+.file.bad::before{background:radial-gradient(circle,rgba(244,63,94,.2),transparent 70%)}
+.file-top{display:flex;align-items:flex-start;gap:12px;position:relative}
+.ftype{width:44px;height:52px;flex:none;position:relative}
+.file-name{font-weight:600;font-size:14.5px;word-break:break-all;line-height:1.4}
+.file-meta{font-size:12px;color:var(--text-3);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+.file-mid{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.file-foot{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--line)}
+.file-foot .end{margin-inline-start:auto}
+
+/* =========================================================================
+   Drawer
+   ========================================================================= */
+.scrim{position:fixed;inset:0;background:rgba(2,6,16,.6);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(500px,100vw);z-index:41;background:linear-gradient(180deg,#0B1529,#08101F);border-inline-start:1px solid var(--line-2);transform:translateX(-102%);transition:transform .32s var(--ease);display:flex;flex-direction:column;box-shadow:30px 0 60px -20px rgba(0,0,0,.7)}
+.drawer.open{transform:none}
+.drawer-head{padding:22px 24px 18px;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:flex-start}
+.drawer-head h2{font-size:17px;word-break:break-all}
+.drawer-body{flex:1;overflow:auto;padding:20px 24px 28px;display:flex;flex-direction:column;gap:22px}
+.block-title{font-size:12px;color:var(--text-3);font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.block-title .en{margin-inline-start:auto}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spec{padding:10px 12px;border-radius:10px;background:var(--glass);border:1px solid var(--line)}
+.spec small{display:block;font-size:11px;color:var(--text-3)}
+.spec b{font-size:13px;font-weight:600}
+.keybox{padding:14px;border-radius:12px;border:1px dashed rgba(167,139,250,.35);background:var(--violet-d)}
+.keybox .masked{display:flex;align-items:center;gap:10px;font-family:var(--mono);color:var(--violet);direction:ltr;justify-content:flex-end;letter-spacing:.2em}
+.fp-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;border-top:1px solid rgba(167,139,250,.15)}
+.fp-row:first-of-type{border-top:0}
+.fp-row .mono{margin-inline-start:auto;color:var(--text-2)}
+.orbit-wrap{display:grid;place-items:center;padding:6px 0}
+.member{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.member:last-child{border:0}
+.member .who{flex:1}
+.member b{font-family:var(--mono);font-size:13px;font-weight:500}
+.member small{display:block;color:var(--text-3);font-size:11.5px}
+.tl{position:relative;padding-inline-start:0}
+.tl-item{position:relative;display:grid;grid-template-columns:18px 1fr auto;gap:10px;padding:6px 0;font-size:13px}
+.tl-item::before{content:"";position:absolute;inset-inline-start:8px;top:22px;bottom:-6px;width:1px;background:var(--line-2)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:17px;height:17px;border-radius:50%;margin-top:2px;display:grid;place-items:center}
+.tl-dot i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.tl-item time{font-family:var(--mono);font-size:11.5px;color:var(--text-3);direction:ltr}
+.tl-item small{display:block;color:var(--text-3);font-size:11.5px}
+
+/* =========================================================================
+   Modals
+   ========================================================================= */
+.modal{position:fixed;top:50%;left:50%;z-index:45;width:min(560px,calc(100vw - 28px));max-height:calc(100vh - 40px);overflow:auto;transform:translate(-50%,-47%) scale(.98);opacity:0;pointer-events:none;transition:all .25s var(--ease);background:linear-gradient(180deg,#0E1A31,#0A1427);border:1px solid var(--line-2);border-radius:var(--r-xl);box-shadow:0 40px 80px -20px rgba(0,0,0,.8),0 0 0 1px rgba(34,211,238,.06)}
+.modal.open{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+.modal.wide{width:min(1120px,calc(100vw - 28px))}
+.modal.mid{width:min(820px,calc(100vw - 28px))}
+.m-head{display:flex;gap:14px;align-items:flex-start;padding:22px 24px 8px}
+.m-ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:var(--cyan-d);color:var(--cyan);border:1px solid rgba(34,211,238,.28)}
+.m-ic.red{background:var(--red-d);color:#FB7185;border-color:rgba(244,63,94,.35)}
+.m-ic.amber{background:var(--amber-d);color:#FBBF24;border-color:rgba(245,158,11,.35)}
+.m-head h2{font-size:18px}
+.m-head p{margin:3px 0 0;color:var(--text-2);font-size:13.5px}
+.m-head .x{margin-inline-start:auto}
+.m-body{padding:16px 24px}
+.m-foot{display:flex;gap:8px;justify-content:flex-end;padding:8px 24px 22px;flex-wrap:wrap}
+.note{display:flex;gap:10px;padding:12px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);color:var(--text-2);font-size:13px}
+.note svg{flex:none;margin-top:2px;color:var(--cyan)}
+.note.warn{background:var(--amber-d);border-color:rgba(245,158,11,.3);color:#FCD34D}
+.note.warn svg{color:#FBBF24}
+.note.red{background:var(--red-d);border-color:rgba(244,63,94,.3);color:#FDA4AF}
+.note.red svg{color:#FB7185}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pick button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--glass);border:1px solid var(--line);text-align:start;transition:all .15s}
+.pick button:hover{border-color:rgba(34,211,238,.4)}
+.pick button[aria-pressed="true"]{border-color:var(--cyan);background:var(--cyan-d);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+.pick button:disabled{opacity:.4;cursor:not-allowed}
+.pick b{font-family:var(--mono);font-size:13px;display:block}
+.pick small{color:var(--text-3);font-size:11.5px;display:block}
+
+/* encryption visualization */
+.enc-stage{display:grid;grid-template-columns:1fr 120px 1fr;gap:14px;align-items:stretch}
+.enc-pane{padding:14px;border-radius:14px;background:rgba(3,8,18,.6);border:1px solid var(--line);min-height:170px}
+.enc-pane h4{font-size:12px;color:var(--text-3);margin-bottom:8px;display:flex;justify-content:space-between}
+.enc-pane pre{margin:0;font-family:var(--mono);font-size:11.5px;line-height:1.8;white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;color:var(--text-2)}
+.enc-pane.cipher pre{color:var(--cyan)}
+.enc-core{display:grid;place-items:center;position:relative}
+.enc-core .lock{width:70px;height:70px;border-radius:20px;display:grid;place-items:center;background:var(--cyan-d);border:1px solid rgba(34,211,238,.45);color:var(--cyan);box-shadow:0 0 36px -6px var(--cyan-g);position:relative;z-index:1}
+.enc-core .beam{position:absolute;inset-inline:0;top:50%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:pulseGlow 1.2s infinite}
+.enc-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.enc-step{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:12px;transition:all .3s}
+.enc-step b{display:block;font-size:12.5px;margin:4px 0 2px}
+.enc-step small{color:var(--text-3);font-size:11px}
+.enc-step .st{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line-2);font-size:11px}
+.enc-step.run{border-color:rgba(34,211,238,.45);background:var(--cyan-d)}
+.enc-step.run .st{border-color:var(--cyan);border-top-color:transparent;animation:spin .7s linear infinite}
+.enc-step.done .st{background:var(--teal);border-color:var(--teal);color:#03202A}
+.enc-result{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+
+/* =========================================================================
+   Verification pipeline
+   ========================================================================= */
+.packet{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 16px;border-radius:14px;background:rgba(3,8,18,.55);border:1px solid var(--line);font-size:12.5px;color:var(--text-2)}
+.packet b{color:var(--text);font-weight:500}
+.packet .planted{color:#FB7185;font-weight:600}
+.pipe{position:relative;margin:22px 0 10px}
+.pipe-track{position:absolute;top:31px;inset-inline:5%;height:2px;background:var(--line-2);border-radius:2px}
+.pipe-fill{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:2px;background:linear-gradient(270deg,var(--cyan),var(--teal));box-shadow:0 0 12px var(--cyan);transition:width .5s var(--ease)}
+.pipe-fill.fail{background:linear-gradient(270deg,var(--red),#FB7185);box-shadow:0 0 12px var(--red)}
+.stages{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.stage{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.node{position:relative;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:var(--bg-3);border:1.5px solid var(--line-2);color:var(--text-3);font-family:var(--mono);font-weight:600;font-size:17px;transition:all .3s var(--ease);transform:rotate(45deg)}
+.node > span{transform:rotate(-45deg);display:grid;place-items:center}
+.stage.checking .node{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 6px var(--cyan-d),0 0 30px -4px var(--cyan-g)}
+.stage.checking .node::after{content:"";position:absolute;inset:-7px;border-radius:22px;border:1.5px dashed var(--cyan);animation:spin 3s linear infinite}
+.stage.passed .node{background:linear-gradient(135deg,rgba(45,212,191,.35),rgba(34,211,238,.18));border-color:var(--teal);color:#fff;box-shadow:0 0 24px -6px var(--teal)}
+.stage.failed .node{background:linear-gradient(135deg,#F43F5E,#BE123C);border-color:#FB7185;color:#fff;box-shadow:0 0 0 6px var(--red-d),0 0 30px -2px rgba(244,63,94,.7);animation:shake .4s}
+@keyframes shake{25%{transform:rotate(45deg) translateX(3px)}75%{transform:rotate(45deg) translateX(-3px)}}
+.stage-body{min-height:118px}
+.stage-body b{display:block;font-size:13px;line-height:1.35}
+.stage-body .en{display:block;margin:2px 0 4px;font-size:10.5px}
+.stage-body p{margin:0;font-size:11.5px;color:var(--text-3);line-height:1.45}
+.state{margin-top:8px;display:inline-flex;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;direction:ltr;letter-spacing:.02em;background:var(--glass);color:var(--text-3);border:1px solid var(--line)}
+.stage.checking .state{color:var(--cyan);border-color:rgba(34,211,238,.4);background:var(--cyan-d)}
+.stage.passed .state{color:var(--teal);border-color:rgba(45,212,191,.4);background:var(--teal-d)}
+.stage.failed .state{color:#FB7185;border-color:rgba(244,63,94,.45);background:var(--red-d)}
+.stage .result{font-family:var(--mono);font-size:10.5px;margin-top:6px;color:var(--text-3);direction:ltr;word-break:break-word;min-height:16px}
+.stage.passed .result{color:var(--teal)} .stage.failed .result{color:#FB7185}
+.vaults{display:grid;grid-template-columns:5fr 2fr;gap:10px;margin-top:6px}
+.vault{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;border:1px dashed var(--line-2);font-size:12.5px;color:var(--text-3);transition:all .35s}
+.vault.open{border-style:solid;border-color:rgba(167,139,250,.5);background:var(--violet-d);color:var(--violet)}
+.vault.file.open{border-color:rgba(45,212,191,.5);background:var(--teal-d);color:var(--teal)}
+.vault.denied{border-style:solid;border-color:rgba(244,63,94,.4);background:var(--red-d);color:#FB7185}
+.outcome{margin-top:18px;border-radius:16px;padding:18px;display:flex;gap:16px;align-items:flex-start;animation:fadeUp .4s var(--ease)}
+.outcome.ok{background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(34,211,238,.06));border:1px solid rgba(45,212,191,.35)}
+.outcome.bad{background:linear-gradient(135deg,rgba(244,63,94,.16),rgba(244,63,94,.05));border:1px solid rgba(244,63,94,.4)}
+.outcome .big{width:54px;height:54px;border-radius:16px;flex:none;display:grid;place-items:center}
+.outcome.ok .big{background:var(--teal);color:#03202A;box-shadow:0 0 30px -4px var(--teal)}
+.outcome.bad .big{background:var(--red);color:#fff;box-shadow:0 0 30px -4px var(--red)}
+.outcome h3{font-size:17px}
+.outcome.ok h3{color:var(--teal)} .outcome.bad h3{color:#FB7185}
+.outcome p{margin:4px 0 0;color:var(--text-2);font-size:13.5px}
+.outcome pre{margin:12px 0 0;white-space:pre-wrap;font-family:var(--font);font-size:13.5px;background:rgba(3,8,18,.55);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:150px;overflow:auto}
+
+/* =========================================================================
+   Shared with me
+   ========================================================================= */
+.packets{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.req{position:relative;padding:18px;overflow:hidden}
+.req::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(34,211,238,.025) 14px 15px);pointer-events:none}
+.req.planted{border-color:rgba(244,63,94,.38)}
+.req.planted::before{background:repeating-linear-gradient(135deg,transparent 0 14px,rgba(244,63,94,.04) 14px 15px)}
+.req-top{display:flex;align-items:center;gap:12px;position:relative}
+.req-top b{font-family:var(--mono)}
+.seal{position:absolute;top:16px;inset-inline-end:16px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(167,139,250,.45);color:var(--violet);background:var(--violet-d);font-family:serif;font-size:18px}
+.req-file{margin:14px 0 10px;font-weight:600;font-size:15px;word-break:break-all;position:relative}
+.req-meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;color:var(--text-3);position:relative}
+.req-meta span b{color:var(--text-2);font-weight:500}
+.req-foot{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative}
+.req-foot .btn{margin-inline-start:auto}
+.planted-note{display:flex;gap:6px;align-items:center;font-size:12px;color:#FB7185;margin-top:10px;position:relative}
+.hist{padding:4px 0}
+.hist-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.hist-row:last-child{border:0}
+.hist-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center}
+.hist-ic.ok{background:var(--teal-d);color:var(--teal)} .hist-ic.bad{background:var(--red-d);color:#FB7185}
+.hist-row b{font-weight:600}
+.hist-row small{display:block;font-size:12px;color:var(--text-3)}
+
+/* =========================================================================
+   Security Center
+   ========================================================================= */
+.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.kpi{padding:16px 14px 14px;position:relative;overflow:hidden}
+.kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px}
+.kpi b{display:block;font-size:28px;font-weight:600;font-family:var(--mono);line-height:1.1;direction:ltr;text-align:right}
+.kpi span{font-size:12.5px;color:var(--text-2)}
+.kpi::after{content:"";position:absolute;inset-inline-start:0;bottom:0;height:2px;width:100%;opacity:.7}
+.kpi.c .ic{background:var(--cyan-d);color:var(--cyan)} .kpi.c::after{background:linear-gradient(90deg,transparent,var(--cyan))}
+.kpi.t .ic{background:var(--teal-d);color:var(--teal)} .kpi.t::after{background:linear-gradient(90deg,transparent,var(--teal))} .kpi.t b{color:var(--teal)}
+.kpi.v .ic{background:var(--violet-d);color:var(--violet)} .kpi.v::after{background:linear-gradient(90deg,transparent,var(--violet))}
+.kpi.r .ic{background:var(--red-d);color:#FB7185} .kpi.r::after{background:linear-gradient(90deg,transparent,var(--red))} .kpi.r b{color:#FB7185}
+.kpi.a .ic{background:var(--amber-d);color:#FBBF24} .kpi.a::after{background:linear-gradient(90deg,transparent,var(--amber))} .kpi.a b{color:#FBBF24}
+.soc{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.panel{padding:18px}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.panel-head h3{font-size:14.5px}
+.panel-head .end{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--text-3)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.alert{display:grid;grid-template-columns:4px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.alert:last-child{border:0}
+.alert i{border-radius:4px;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.alert.HIGH i{background:var(--red);box-shadow:0 0 10px var(--red)}
+.alert b{display:block;font-size:13.5px}
+.alert small{display:block;color:var(--text-3);font-size:12px}
+.sev{font-size:10.5px;font-weight:700;letter-spacing:.04em;direction:ltr}
+.alert .sev{color:#FBBF24} .alert.HIGH .sev{color:#FB7185}
+.alert.ANOMALY i{background:var(--violet);box-shadow:0 0 10px var(--violet)} .alert.ANOMALY .sev{color:var(--violet)}
+.kpi.p .ic{background:var(--violet-d);color:var(--violet)} .kpi.p::after{background:linear-gradient(90deg,transparent,var(--violet))} .kpi.p b{color:var(--violet)}
+.ml-rows{display:grid;gap:12px}
+.ml-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center}
+.ml-row b{font-size:13px;font-weight:600} .ml-row small{display:block;color:var(--text-3);font-size:11.5px}
+.ml-track{position:relative;height:8px;border-radius:6px;background:rgba(148,197,255,.08);margin-top:6px}
+.ml-fill{position:absolute;inset-block:0;inset-inline-start:0;border-radius:6px;transition:width .6s var(--ease)}
+.ml-thr{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text-2);border-radius:2px}
+.ml-why{margin:4px 0 0;padding:0;list-style:none;font-size:11.5px;color:var(--violet)}
+.ml-foot{font-size:11.5px;color:var(--text-3);margin:12px 0 0;line-height:1.7}
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:rgba(3,8,18,.5);border:1px solid var(--line)}
+.seg button{background:none;border:0;padding:5px 12px;border-radius:7px;font-size:12.5px;color:var(--text-2)}
+.seg button[aria-pressed="true"]{background:var(--glass-hi);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+.logtable{width:100%;border-collapse:collapse;font-size:13px}
+.logtable th{text-align:start;font-size:11.5px;font-weight:600;color:var(--text-3);padding:10px 12px;border-bottom:1px solid var(--line-2);position:sticky;top:0;background:#0B1528}
+.logtable td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.logtable tr:hover td{background:var(--glass)}
+.ev{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.ev i{width:8px;height:8px;border-radius:50%;flex:none}
+.log-wrap{max-height:460px;overflow:auto;margin:0 -18px -18px;border-top:1px solid var(--line)}
+
+/* =========================================================================
+   Attack simulation
+   ========================================================================= */
+.sim-bar{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;padding:16px 18px}
+.sim-bar label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-3)}
+.sim-bar .end{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+.toggle{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-2);cursor:pointer;user-select:none}
+.toggle input{appearance:none;width:38px;height:22px;border-radius:999px;background:var(--bg-3);border:1px solid var(--line-2);position:relative;transition:all .2s;cursor:pointer;margin:0}
+.toggle input::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:var(--text-3);transition:all .2s var(--ease)}
+.toggle input:checked{background:var(--cyan-d);border-color:var(--cyan)}
+.toggle input:checked::after{right:18px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.attacks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:14px}
+.atk{position:relative;padding:20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;transition:all .2s var(--ease)}
+.atk::before{content:"";position:absolute;top:0;inset-inline:0;height:2px;background:linear-gradient(90deg,transparent,rgba(244,63,94,.7),transparent);opacity:.6}
+.atk:hover{border-color:rgba(244,63,94,.35);box-shadow:0 18px 40px -24px rgba(244,63,94,.55)}
+.atk-head{display:flex;gap:12px;align-items:flex-start}
+.atk-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--red-d);color:#FB7185;border:1px solid rgba(244,63,94,.3)}
+.atk-head h3{font-size:15px}
+.atk p{margin:0;color:var(--text-2);font-size:13px}
+.atk-facts{display:grid;gap:8px;font-size:12.5px}
+.atk-facts div{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(3,8,18,.45);border:1px solid var(--line)}
+.atk-facts dt{color:var(--text-3)} .atk-facts dd{margin:0;color:var(--text)}
+.atk-foot{display:flex;align-items:center;gap:10px;margin-top:auto}
+.atk-foot .last{font-size:12px}
+.atk-foot .btn{margin-inline-start:auto}
+
+.arena{position:relative;display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:center;gap:10px;padding:22px;border-radius:16px;background:rgba(3,8,18,.55);border:1px solid var(--line);overflow:hidden}
+.arena::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(148,197,255,.04) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(148,197,255,.04) 1px,transparent 1px) 0 0/22px 22px}
+.actor{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;z-index:1}
+.actor .av{width:58px;height:58px;border-radius:18px;font-size:20px}
+.actor small{color:var(--text-3);font-size:12px}
+.wire{position:relative;height:60px;z-index:1}
+.wire::before{content:"";position:absolute;top:50%;inset-inline:0;height:2px;background:repeating-linear-gradient(90deg,var(--line-2) 0 8px,transparent 8px 14px)}
+.wire .cloud{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--bg-3);border:1px solid var(--line-2);color:var(--blue)}
+.wire .pkt{position:absolute;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:5px;background:var(--red);box-shadow:0 0 16px var(--red);right:0;opacity:0}
+.wire .pkt.go{animation:travel 1.6s var(--ease) forwards}
+@keyframes travel{0%{right:0;opacity:1}100%{right:calc(100% - 16px);opacity:1}}
+.wire .shieldhit{position:absolute;top:50%;left:-6px;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:2px solid var(--teal);opacity:0}
+.wire .shieldhit.go{animation:hit .7s ease-out forwards}
+@keyframes hit{0%{opacity:1;transform:translateY(-50%) scale(.6)}100%{opacity:0;transform:translateY(-50%) scale(1.8)}}
+.story{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.story li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text-2);animation:fadeUp .35s var(--ease) both}
+.story li .n{width:22px;height:22px;border-radius:7px;flex:none;display:grid;place-items:center;font-family:var(--mono);font-size:11px;background:var(--glass-hi);color:var(--text)}
+.mini-pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+.mp{padding:8px 6px;border-radius:10px;text-align:center;font-size:11px;border:1px solid var(--line);background:var(--glass);color:var(--text-3);animation:fadeUp .3s var(--ease) both}
+.mp b{display:block;font-family:var(--mono);font-size:12px}
+.mp.passed{border-color:rgba(45,212,191,.4);color:var(--teal);background:var(--teal-d)}
+.mp.failed{border-color:rgba(244,63,94,.5);color:#FB7185;background:var(--red-d);box-shadow:0 0 18px -6px var(--red)}
+.loglines{margin-top:12px;border-radius:12px;background:rgba(2,6,14,.7);border:1px solid var(--line);padding:10px 14px;font-family:var(--mono);font-size:12px;direction:ltr;text-align:left;line-height:1.9;max-height:180px;overflow:auto}
+.loglines .t{color:var(--text-3)} .loglines .bad{color:#FB7185} .loglines .ok{color:var(--teal)} .loglines .neu{color:var(--blue)} .loglines .al{color:#FBBF24}
+
+/* cloud inspector */
+.insp{display:grid;gap:14px}
+.insp-rec{padding:16px;border-radius:14px;background:rgba(3,8,18,.55);border:1px solid var(--line)}
+.insp-rec.bad{border-color:rgba(244,63,94,.4)}
+.insp-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.insp-head b{font-weight:600}
+.hexdump{white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;line-height:1.85;direction:ltr;text-align:left;color:#67E8F9;word-break:break-all;background:#030812;border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:140px;overflow:auto}
+.hexdump .off{color:var(--text-3)}
+.insp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kv{padding:8px 10px;border-radius:10px;background:var(--glass);border:1px solid var(--line)}
+.kv small{display:block;font-size:11px;color:var(--text-3)}
+.kv .mono{color:var(--text-2);word-break:break-all}
+.absent{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.absent div{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(45,212,191,.3);background:var(--teal-d);color:var(--teal);font-size:12.5px;font-weight:600}
+
+/* toast */
+.toasts{position:fixed;bottom:20px;left:20px;z-index:60;display:flex;flex-direction:column;gap:10px;max-width:min(420px,calc(100vw - 40px))}
+.toast{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(14,26,49,.95);border:1px solid var(--line-2);box-shadow:0 20px 40px -10px rgba(0,0,0,.7);animation:fadeUp .25s var(--ease);font-size:13.5px}
+.toast.err{border-color:rgba(244,63,94,.5)}
+.toast.ok{border-color:rgba(45,212,191,.45)}
+.toast .act{margin-inline-start:auto}
+
+/* responsive */
+@media (max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.soc{grid-template-columns:1fr}}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}.enc-steps{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){
+  .login{grid-template-columns:1fr}.login-art{display:none}
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;right:0;z-index:42;width:280px;transform:translateX(105%);transition:transform .3s var(--ease)}
+  .side.open{transform:none}
+  .menu-btn{display:grid}
+  .topbar{padding:12px 16px}.page{padding:20px 16px 60px}
+  .topbar .clock,.topbar p{display:none}
+  .stages{grid-template-columns:1fr;gap:0}
+  .pipe-track{display:none}
+  .stage{flex-direction:row;text-align:start;align-items:flex-start;gap:14px;padding:8px 0}
+  .node{width:44px;height:44px;border-radius:13px;flex:none;font-size:14px}
+  .stage-body{min-height:0}
+  .vaults{grid-template-columns:1fr}
+  .mini-pipe{grid-template-columns:repeat(4,1fr)}
+  .enc-stage{grid-template-columns:1fr}.enc-core{height:60px}
+  .arena{grid-template-columns:1fr;gap:16px}.wire{height:50px}
+}
+@media (max-width:600px){
+  .accounts{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+  .chamber{flex-direction:column;text-align:center}.chamber-text .row,.chamber-specs{justify-content:center}
+  .posture span.txt{display:none}
+  .insp-grid,.absent{grid-template-columns:1fr}.enc-steps{grid-template-columns:repeat(2,1fr)}.enc-result{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ======================= LOGIN ======================= -->
+<section class="login" id="login" aria-label="تسجيل الدخول">
+  <div class="login-form">
+    <div class="brand" id="loginBrand"></div>
+    <h1>شارك ملفاتك السرية،<br>و<span>كل طلب يُتحقق منه</span> قبل أن يُفتح.</h1>
+    <p class="lead">تشفير من طرف العميل بـ AES-256-GCM، وتوقيع رقمي لكل طلب مشاركة، وسبعة فحوصات أمنية متتابعة، ومراقبة مستمرة للسلوك المشبوه.</p>
+    <div>
+      <div class="block-title" style="margin-bottom:12px">اختر حسابًا لتسجيل الدخول <span class="en">Demo accounts</span></div>
+      <div class="accounts" id="accounts"></div>
+    </div>
+    <div class="login-foot">
+      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>المفاتيح الخاصة لا تغادر جهاز المستخدم</span>
+      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg>Zero-Trust: لا ثقة بالسحابة</span>
+    </div>
+  </div>
+  <div class="login-art" aria-hidden="true">
+    <svg viewBox="0 0 560 560">
+      <defs>
+        <radialGradient id="lg1"><stop offset="0" stop-color="#22D3EE" stop-opacity=".35"/><stop offset="1" stop-color="#22D3EE" stop-opacity="0"/></radialGradient>
+        <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2DD4BF"/></linearGradient>
+      </defs>
+      <circle cx="280" cy="280" r="200" fill="url(#lg1)"/>
+      <g class="ring" fill="none" stroke="rgba(148,197,255,.25)"><circle cx="280" cy="280" r="250" stroke-dasharray="2 10"/><circle cx="280" cy="30" r="5" fill="#22D3EE" stroke="none"/></g>
+      <g class="ring r2" fill="none" stroke="rgba(34,211,238,.35)"><circle cx="280" cy="280" r="200" stroke-dasharray="60 18 4 18"/><circle cx="480" cy="280" r="4" fill="#A78BFA" stroke="none"/></g>
+      <g class="ring r3" fill="none" stroke="rgba(45,212,191,.3)"><circle cx="280" cy="280" r="150" stroke-dasharray="120 40"/><circle cx="280" cy="430" r="4" fill="#2DD4BF" stroke="none"/></g>
+      <g transform="translate(280 280)">
+        <path d="M0 -92 L80 -46 L80 46 L0 92 L-80 46 L-80 -46 Z" fill="rgba(7,13,26,.9)" stroke="url(#lg2)" stroke-width="2.5"/>
+        <path d="M0 -70 L61 -35 L61 35 L0 70 L-61 35 L-61 -35 Z" fill="none" stroke="rgba(34,211,238,.25)"/>
+        <circle cx="0" cy="-10" r="16" fill="#22D3EE"/>
+        <path d="M-8 2 L8 2 L13 40 L-13 40 Z" fill="#22D3EE"/>
+      </g>
+      <g font-family="JetBrains Mono,monospace" font-size="11" fill="rgba(148,197,255,.45)">
+        <text x="40" y="120">AES-256-GCM</text><text x="420" y="150">RSA-PSS</text><text x="430" y="440">RSA-OAEP</text><text x="60" y="460">SHA-256 · MID · TS</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ======================= APP ======================= -->
+<div class="app hidden" id="app">
+  <aside class="side" id="side">
+    <div class="brand" id="sideBrand"></div>
+    <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
+      <a href="#files" data-page="files"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><rect x="10" y="11" width="5" height="4" rx="1"/></svg>ملفاتي</a>
+      <a href="#shared" data-page="shared"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13v6h16v-6M4 13l3-8h10l3 8M4 13h5l1 2h4l1-2h5"/></svg>شورك معي<span class="badge hidden" id="bInbox"></span></a>
+      <a href="#security" data-page="security"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>مركز الأمان<span class="badge red hidden" id="bAlerts"></span></a>
+      <div class="nav-label">أدوات العرض</div>
+      <a href="#simulate" data-page="simulate"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>محاكاة الهجمات<span class="tag">Demo</span></a>
+      <a href="#" id="navInspector"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18a5 5 0 1 1 .7-9.95A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9"/><circle cx="13" cy="16" r="3"/><path d="M15.2 18.2L17 20"/></svg>Cloud Inspector</a>
+      <a href="#" id="navReset"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>بدء عرض جديد</a>
+    </nav>
+    <div class="side-user" id="sideUser"></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div><h1 id="pageTitle"></h1><p id="pageSub"></p></div>
+      <div class="right">
+        <div class="posture" id="posture"><span class="dot"></span><span class="txt">الوضع الأمني: محمي</span></div>
+        <span class="clock" id="clock"></span>
+      </div>
+    </header>
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<input type="file" id="fileInput" hidden>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="تفاصيل الملف"></aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   Vocabulary
+   ========================================================================= */
+const PEOPLE = {
+  alice:{c:"#FACC15", role:"مالكة الملفات", dept:"الإدارة المالية"},
+  bob:{c:"#22D3EE", role:"مستلم", dept:"المراجعة الداخلية"},
+  carol:{c:"#A78BFA", role:"مستلمة", dept:"الشؤون القانونية"},
+  eve:{c:"#F43F5E", role:"مهاجم", dept:"حساب خارجي غير موثوق"}
+};
+const EVENT = {
+  upload:"رفع ملف مشفّر", share_request:"طلب مشاركة موقّع", revoke:"سحب صلاحية وتدوير المفتاح", access_success:"تحقق ناجح وفتح ملف",
+  invalid_signature:"توقيع رقمي غير صالح", misdirected_request:"طلب موجّه لمستخدم آخر", expired_request:"طلب منتهي الصلاحية",
+  replay:"إعادة إرسال طلب (Replay)", access_denied:"محاولة وصول مرفوضة", tamper_detected:"تعديل على الملف المشفّر",
+  behavioural_anomaly:"سلوك غير طبيعي"
+};
+const NEUTRAL = new Set(["upload","share_request","revoke"]);
+const evColor = e => e === "access_success" ? "var(--teal)" : NEUTRAL.has(e) ? "var(--blue)" : e === "access_denied" || e === "expired_request" ? "var(--amber)" : "var(--red)";
+const REJECT = {
+  invalid_signature:"التوقيع الرقمي على الطلب لا يتحقق بالمفتاح العام للمرسل المذكور، فالطلب مزوّر أو عُدّل بعد توقيعه.",
+  misdirected_request:"الطلب موقّع لمستلم آخر ووصل إلى هذا الحساب بطريقة غير مشروعة.",
+  expired_request:"عمر الطلب تجاوز النافذة الزمنية المسموحة (Δ = 300 ثانية)، فيُعامل كطلب محتجز أو متأخر.",
+  replay:"معرّف الطلب MID استُخدم من قبل، فهذه نسخة مكرّرة من طلب سابق.",
+  access_denied:"المستخدم لا يملك مفتاحًا مغلّفًا ساريًا لهذا الملف، أو سُحبت صلاحيته.",
+  tamper_detected:"وسم المصادقة في AES-256-GCM لا يطابق، أي أن النص المشفّر تغيّر في السحابة."
+};
+const CHECKS = [
+  {k:"signature", en:"Digital Signature Verification", ar:"التحقق من التوقيع الرقمي", d:"<bdi dir=ltr>RSA-PSS</bdi> على <bdi dir=ltr>H(Req)</bdi> بالمفتاح العام للمرسل"},
+  {k:"recipient", en:"Recipient Verification", ar:"التحقق من المستلم", d:"الحقل <bdi dir=ltr>R</bdi> في الطلب يطابق الحساب الحالي"},
+  {k:"freshness", en:"Timestamp Validation", ar:"التحقق من الوقت", d:"عمر الطلب لا يتجاوز <bdi dir=ltr>Δ = 300s</bdi>"},
+  {k:"replay", en:"Replay Attack Prevention", ar:"منع إعادة الإرسال", d:"<bdi dir=ltr>MID</bdi> غير موجود في سجل المعرّفات"},
+  {k:"access", en:"Access Authorization", ar:"التحقق من الصلاحية", d:"المستلم يملك مفتاحًا مغلّفًا ساريًا"},
+  {k:"unwrap", en:"Key Unwrapping", ar:"فك مفتاح الملف", d:"<bdi dir=ltr>RSA-OAEP</bdi> بالمفتاح الخاص للمستلم"},
+  {k:"decrypt", en:"File Integrity Verification", ar:"التحقق من سلامة الملف", d:"وسم المصادقة في <bdi dir=ltr>AES-256-GCM</bdi>"},
+];
+const stageNo = k => CHECKS.findIndex(c => c.k === k) + 1;
+const ATTACKS = [
+  {k:"replay", en:"Replay Attack", ar:"إعادة إرسال طلب قديم", d:"المهاجم يلتقط طلب مشاركة سليمًا سبق أن فتحه المستلم، ثم يعيد إرساله إليه.", expect:"رفض عند المرحلة 4", detect:"MID موجود مسبقًا في سجل المعرّفات المستخدمة", alert:["HIGH","تنبيه حرج"], victim:true},
+  {k:"forged_sender", en:"Owner Impersonation", ar:"انتحال هوية المالك", d:"المهاجم ينشئ طلبًا باسم مالك الملف ويوقّعه بمفتاحه الخاص.", expect:"رفض عند المرحلة 1", detect:"التوقيع لا يتحقق بالمفتاح العام للمالك", alert:["HIGH","تنبيه حرج"], victim:true},
+  {k:"modified_request", en:"Recipient Tampering", ar:"تحويل الطلب للمهاجم", d:"المهاجم يغيّر حقل المستلم R في طلب سليم وموقّع ليصبح هو المستلم.", expect:"رفض عند المرحلة 1 في حساب eve", detect:"أي تعديل على Req يكسر التوقيع RSA-PSS", alert:["HIGH","تنبيه حرج"], victim:true},
+  {k:"expired", en:"Delayed Request", ar:"تأخير الطلب", d:"المهاجم يحتجز طلبًا سليمًا ثم يسلّمه بعد انتهاء نافذته الزمنية.", expect:"رفض عند المرحلة 3", detect:"عمر الطلب أكبر من Δ = 300 ثانية", alert:["LOG","يُسجَّل في السجل"], victim:true},
+  {k:"tamper", en:"Cloud File Tampering", ar:"تعديل الملف في السحابة", d:"المهاجم يقلب بايتًا واحدًا داخل النص المشفّر المخزّن. تشغيله مرة أخرى يعيد الملف.", expect:"رفض عند المرحلة 7", detect:"وسم المصادقة في AES-256-GCM لا يطابق", alert:["HIGH","تنبيه حرج"], victim:false},
+  {k:"unauthorized_download", en:"Unauthorized Download", ar:"تنزيل بدون صلاحية", d:"المهاجم يطلب الملف من السحابة مباشرة دون أن يملك مفتاحًا مغلّفًا.", expect:"رفض من السحابة (فحص الصلاحية)", detect:"لا يوجد مفتاح مغلّف باسم eve في سجل الملف", alert:["LOG","يُسجَّل ويُحتسب للمتابعة"], victim:false},
+  {k:"bruteforce", en:"Repeated Failed Attempts", ar:"محاولات متكررة", d:"المهاجم يكرر محاولات الوصول الفاشلة 3 مرات متتالية.", expect:"رفض الثلاث محاولات", detect:"محلل السجل: 3 إخفاقات من نفس المستخدم خلال 60 ثانية", alert:["MEDIUM","تنبيه متابعة"], victim:false},
+  {k:"exfiltration", en:"Compromised Account Exfiltration", ar:"حساب مخترق يسحب الملفات", d:"حساب الضحية المصرّح له يقع بيد مهاجم، فيفتح كل الملفات المسموحة له 30 مرة خلال ثوانٍ. كل طلب صحيح تشفيريًا ومصرّح به.", expect:"تمر الفحوصات السبعة كلها، فالقواعد لا ترى شيئًا", detect:"كاشف السلوك (Isolation Forest): حجم قراءة غير طبيعي مقارنة بالنشاط المعتاد", alert:["ANOMALY","تنبيه سلوكي"], victim:true},
+];
+const PLANTED = {"attacker: replay":"نسخة مكرّرة التقطها المهاجم","attacker: delayed (expired)":"طلب احتجزه المهاجم","attacker: modified R":"طلب عدّل المهاجم مستلمه"};
+const planted = o => PLANTED[o] || (o && o.startsWith("attacker: impersonates") ? "طلب بتوقيع منتحَل" : "طلب زرعه المهاجم");
+const PAGES = {
+  files:["ملفاتي","ملفاتك مشفّرة على جهازك قبل رفعها، والسحابة لا ترى إلا النص المشفّر"],
+  shared:["شورك معي","طلبات المشاركة تمر بسبعة فحوصات قبل فك مفتاح أي ملف"],
+  security:["مركز الأمان","رصد مستمر للعمليات والتهديدات وسجل نشاط كامل"],
+  simulate:["محاكاة الهجمات","هجمات حقيقية تُنفَّذ على النظام لعرض آلية اكتشافها"],
+};
+
+/* =========================================================================
+   Helpers
+   ========================================================================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fname = n => `<bdi dir="ltr">${esc(n)}</bdi>`;
+const who = u => `<span class="mono" style="font-size:inherit">${esc(u)}</span>`;
+const av = (u, cls = "") => `<span class="av ${cls}" style="background:${PEOPLE[u]?.c || "#64748B"}" title="${esc(u)}">${esc(u[0].toUpperCase())}</span>`;
+const size = n => n < 1024 ? `${n} بايت` : n < 1048576 ? `${(n/1024).toFixed(1)} ك.ب` : `${(n/1048576).toFixed(2)} م.ب`;
+const clock = t => new Date(t*1000).toLocaleTimeString("en-GB");
+const dateTime = t => t ? new Date(t*1000).toLocaleString("ar-SA-u-nu-latn-ca-gregory", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "";
+const ago = t => { const s = Math.max(0, Math.round((S?.now || Date.now()/1000) - t)); return s < 60 ? `قبل ${s} ث` : s < 3600 ? `قبل ${Math.round(s/60)} د` : `قبل ${Math.round(s/3600)} س`; };
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = ms => new Promise(r => setTimeout(r, REDUCED ? 0 : ms));
+function textPreview(bytes, n){
+  const t = new TextDecoder("utf-8").decode(bytes.slice(0, n * 4)).replace(/\uFFFD+$/, "");
+  const bad = (t.match(/[\uFFFD\u0000-\u0008\u000E-\u001F]/g) || []).length;
+  return bad > Math.max(2, t.length * 0.02) ? "" : t.slice(0, n);
+}
+const extOf = n => (n.split(".").pop() || "").toLowerCase();
+const TYPES = {pdf:["PDF","#F43F5E"], doc:["Word","#60A5FA"], docx:["Word","#60A5FA"], xls:["Excel","#2DD4BF"], xlsx:["Excel","#2DD4BF"], csv:["CSV","#2DD4BF"], txt:["نص","#94A3B8"], md:["نص","#94A3B8"], png:["صورة","#A78BFA"], jpg:["صورة","#A78BFA"], jpeg:["صورة","#A78BFA"], zip:["أرشيف","#F59E0B"], pptx:["عرض","#F59E0B"], json:["بيانات","#22D3EE"]};
+const ftype = n => TYPES[extOf(n)] || [extOf(n).toUpperCase() || "ملف", "#64748B"];
+const ftypeIcon = n => { const [lbl, c] = ftype(n); const e = extOf(n).slice(0,4).toUpperCase() || "FILE";
+  return `<svg class="ftype" viewBox="0 0 44 52" aria-hidden="true"><path d="M4 4h24l12 12v32H4z" fill="rgba(148,197,255,.06)" stroke="${c}" stroke-opacity=".7" stroke-width="1.4"/><path d="M28 4v12h12" fill="none" stroke="${c}" stroke-opacity=".7" stroke-width="1.4"/><rect x="2" y="30" width="30" height="13" rx="3" fill="${c}"/><text x="17" y="39.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7.5" font-weight="700" fill="#06101F">${esc(e)}</text></svg>`; };
+const hexBlock = (hex, offset = 0) => { const rows = []; for(let i = 0; i < hex.length; i += 32){ const chunk = hex.slice(i, i + 32).match(/.{1,2}/g).join(" "); rows.push(`<span class="off">${(offset + i/2).toString(16).padStart(4,"0")}</span>  ${chunk}`); } return rows.join("\n"); };
+const I = {
+  lock:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  unlock:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/></svg>',
+  shield:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+  shieldX:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9.5 9.5l5 5M14.5 9.5l-5 5"/></svg>',
+  share:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  key:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>',
+  info:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg>',
+  warn:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+  x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  upload:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V4M7 9l5-5 5 5"/><rect x="6" y="15" width="12" height="6" rx="1.5"/></svg>',
+  inbox:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13v6h16v-6M4 13l3-8h10l3 8M4 13h5l1 2h4l1-2h5"/></svg>',
+  target:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>',
+  cloud:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18a5 5 0 1 1 .7-9.95A6 6 0 0 1 19 10a4 4 0 0 1-1 7.9H7z"/></svg>',
+  logout:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>',
+  swap:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>',
+  activity:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+  file:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  bolt:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+};
+const LOGO = (s = 36) => `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgL${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#2DD4BF"/></linearGradient></defs><path d="M20 2.5l15 8.6v17.8L20 37.5 5 28.9V11.1z" fill="#0A1426" stroke="url(#lgL${s})" stroke-width="2"/><path d="M20 8l10 5.8v12.4L20 32 10 26.2V13.8z" fill="none" stroke="rgba(34,211,238,.28)"/><circle cx="20" cy="17.5" r="3.6" fill="url(#lgL${s})"/><path d="M18.2 20.5h3.6l1.1 7h-5.8z" fill="url(#lgL${s})"/></svg>`;
+const BRAND = s => `${LOGO(s)}<div><div class="brand-name">سِرّ</div><div class="brand-sub">SIRR · ZERO-TRUST FILE EXCHANGE</div></div>`;
+
+/* =========================================================================
+   State, API, toasts
+   ========================================================================= */
+let me = null, page = "files", S = null, lastKey = "", busy = false, logFilter = "all", logUser = "all", drawerFile = null;
+const lastAttack = {};
+
+async function api(path, body){
+  let r;
+  try { r = await fetch(path, body === undefined ? {cache:"no-store"} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}); }
+  catch(e){ throw new Error("تعذّر الاتصال بالخادم. تأكد أن server.py يعمل."); }
+  let j = {}; try { j = await r.json(); } catch(_) {}
+  if(!r.ok) throw new Error(j.error || `خطأ ${r.status}`);
+  return j;
+}
+function toast(html, kind = "", action){
+  const t = document.createElement("div");
+  t.className = `toast ${kind}`;
+  t.innerHTML = `<span>${html}</span>${action ? `<button class="btn ghost sm act">${esc(action.label)}</button>` : ""}`;
+  if(action) t.querySelector(".act").onclick = () => { action.fn(); t.remove(); };
+  $("#toasts").appendChild(t);
+  setTimeout(() => t.remove(), action ? 9000 : 4200);
+}
+const fail = e => toast(esc(e.message || e), "err");
+
+async function refresh(force){
+  if(!me) return;
+  try {
+    const next = await api("/api/state?user=" + me);
+    const key = JSON.stringify({f:next.files, i:next.inbox.map(r => r.id), h:next.history.length, e:next.events.length, a:next.alerts.length, c:next.cloud.map(c => c.tampered + c.key_version)});
+    S = next;
+    if(force === true || key !== lastKey){ lastKey = key; render(); }
+  } catch(e){ console.error(e); }
+}
+
+/* =========================================================================
+   Auth (account switching for the demo)
+   ========================================================================= */
+function renderLogin(){
+  $("#loginBrand").innerHTML = BRAND(40);
+  $("#accounts").innerHTML = Object.keys(PEOPLE).map(u => `<button class="account ${u === "eve" ? "attacker" : ""}" data-u="${u}">${av(u, "lg")}<div><b>${u}</b><small>${PEOPLE[u].role} · ${PEOPLE[u].dept}</small></div></button>`).join("");
+  $("#accounts").querySelectorAll("[data-u]").forEach(b => b.onclick = () => login(b.dataset.u));
+}
+function login(u){
+  me = u; try { localStorage.setItem("sirr_user", u); } catch(_) {}
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  closeAll(); lastKey = ""; if(!location.hash) location.hash = "files";
+  page = location.hash.slice(1) || "files";
+  refresh(true);
+  toast(`تم تسجيل الدخول باسم ${who(u)}`, "ok");
+}
+function logout(){
+  me = null; S = null; try { localStorage.removeItem("sirr_user"); } catch(_) {}
+  closeAll(); $("#app").classList.add("hidden"); $("#login").classList.remove("hidden");
+}
+function switchTo(u, p){ return {label:`الدخول باسم ${u}`, fn:() => { if(p) location.hash = p; login(u); }}; }
+
+/* =========================================================================
+   Shell
+   ========================================================================= */
+window.addEventListener("hashchange", () => { const p = location.hash.slice(1); if(PAGES[p]){ page = p; $("#side").classList.remove("open"); render(); } });
+setInterval(() => { const c = $("#clock"); if(c) c.textContent = new Date().toLocaleTimeString("en-GB") + " UTC+3"; }, 1000);
+
+function renderShell(){
+  $("#sideBrand").innerHTML = BRAND(34);
+  document.querySelectorAll("#nav a[data-page]").forEach(a => a.setAttribute("aria-current", a.dataset.page === page ? "page" : "false"));
+  const bi = $("#bInbox"), ba = $("#bAlerts");
+  bi.classList.toggle("hidden", !S.inbox.length); bi.textContent = S.inbox.length;
+  const nAl = S.stats.critical + (S.stats.anomalies || 0);
+  ba.classList.toggle("hidden", !nAl); ba.textContent = nAl;
+  $("#sideUser").innerHTML = `${av(me)}<div style="flex:1;min-width:0"><b>${me}</b><small>${PEOPLE[me].role}</small></div>
+    <button class="icon-btn" id="swBtn" title="تبديل الحساب" aria-label="تبديل الحساب">${I.swap}</button>
+    <button class="icon-btn" id="loBtn" title="تسجيل الخروج" aria-label="تسجيل الخروج">${I.logout}</button>`;
+  $("#swBtn").onclick = switchModal; $("#loBtn").onclick = logout;
+  const [t, sub] = PAGES[page] || PAGES.files;
+  $("#pageTitle").textContent = t; $("#pageSub").textContent = sub;
+  const hot = S.alerts.some(a => S.now - a.time < 90);
+  $("#posture").className = "posture" + (hot ? " hot" : "");
+  $("#posture .txt").textContent = hot ? "تم رصد تهديد قبل قليل" : "الوضع الأمني: محمي";
+}
+function render(){
+  if(!S || !me) return;
+  renderShell();
+  ({files:viewFiles, shared:viewShared, security:viewSecurity, simulate:viewSimulate}[page] || viewFiles)();
+  if(drawerFile) openDrawer(drawerFile, true);
+}
+
+/* =========================================================================
+   A. My Files
+   ========================================================================= */
+function shieldGauge(protectedN, total){
+  const pct = total ? protectedN / total : 1, R = 46, C = 2 * Math.PI * R;
+  const col = total && protectedN < total ? "#F43F5E" : "#2DD4BF";
+  return `<svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="مؤشر حماية الملفات">
+    <circle cx="64" cy="64" r="${R}" fill="none" stroke="rgba(148,197,255,.12)" stroke-width="8"/>
+    <circle cx="64" cy="64" r="${R}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 64 64)" style="filter:drop-shadow(0 0 6px ${col})"/>
+    <circle cx="64" cy="64" r="34" fill="none" stroke="rgba(148,197,255,.08)" stroke-dasharray="2 4"/>
+    <path d="M64 40l17 7v12c0 10-7.4 18-17 20-9.6-2-17-10-17-20V47z" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="1.6"/>
+    <text x="64" y="68" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="15" font-weight="600" fill="#E6EDF7">${total ? Math.round(pct*100) + "%" : "—"}</text>
+  </svg>`;
+}
+function viewFiles(){
+  const own = S.files.filter(f => f.owner === me);
+  const intact = own.filter(f => !f.tampered).length;
+  $("#page").innerHTML = `
+    <div class="hero">
+      <div class="glass chamber">
+        <label class="dropzone" id="drop" title="اختر ملفًا للتشفير">
+          <svg class="rings" viewBox="0 0 150 150" aria-hidden="true"><g class="ring" style="transform-origin:75px 75px"><circle cx="75" cy="75" r="70" fill="none" stroke="rgba(34,211,238,.35)" stroke-dasharray="3 7"/></g><g class="ring r2" style="transform-origin:75px 75px"><circle cx="75" cy="75" r="58" fill="none" stroke="rgba(45,212,191,.35)" stroke-dasharray="40 14"/><circle cx="133" cy="75" r="3" fill="#2DD4BF"/></g></svg>
+          <span class="core">${I.upload}</span>
+        </label>
+        <div class="chamber-text">
+          <h2>غرفة التشفير</h2>
+          <p>اسحب ملفًا إلى الدائرة أو اختره. يُشفَّر على جهازك قبل أن يغادره، ثم يُرفع النص المشفّر فقط.</p>
+          <div class="row"><button class="btn primary" id="pickBtn">${I.lock.replace(/22/g,"16")}تشفير ورفع ملف</button><button class="btn ghost" id="sampleBtn">ملف تجريبي</button></div>
+          <div class="chamber-specs"><span>الخوارزمية <b>AES-256-GCM</b></span><span>Nonce <b>96-bit</b></span><span>تغليف المفتاح <b>RSA-OAEP-3072</b></span></div>
+        </div>
+      </div>
+      <div class="glass shield-card">
+        ${shieldGauge(intact, own.length)}
+        <div><h3>درع الحماية</h3><div class="en">Security Shield</div>
+          <div class="shield-stats">
+            <div><i style="background:var(--cyan)"></i><b>${own.length}</b>ملف مشفّر في السحابة</div>
+            <div><i style="background:var(--teal)"></i><b>${intact}</b>سليم ومطابق لوسم المصادقة</div>
+            <div><i style="background:var(--red)"></i><b>${own.length - intact}</b>رُصد عليه تعديل</div>
+            <div><i style="background:var(--violet)"></i><b>${own.reduce((n, f) => n + f.authorized.length, 0)}</b>مفتاح مغلّف لمستلمين</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-title"><h2>ملفاتي</h2><span class="en">My Files</span><span class="end faint" style="font-size:12.5px">${own.length} ملف</span></div>
+    ${own.length ? `<div class="files">${own.map(fileCard).join("")}</div>` : `<div class="glass empty"><div class="ic">${I.lock}</div><h3>لا توجد ملفات بعد</h3><p>ابدأ بتشفير ملف من غرفة التشفير، وسترى كيف يتحول إلى نص مشفّر قبل رفعه.</p><button class="btn primary" id="emptyUp">تشفير ورفع ملف</button></div>`}`;
+  const drop = $("#drop");
+  ["dragover","dragenter"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => e.dataTransfer.files[0] && uploadFile(e.dataTransfer.files[0]));
+  drop.onclick = e => { e.preventDefault(); $("#fileInput").click(); };
+  $("#pickBtn").onclick = () => $("#fileInput").click();
+  $("#sampleBtn").onclick = uploadSample;
+  if($("#emptyUp")) $("#emptyUp").onclick = () => $("#fileInput").click();
+  bindFileCards();
+}
+function fileCard(f){
+  const [tlabel] = ftype(f.filename);
+  return `<article class="glass file ${f.tampered ? "bad" : ""}" data-file="${f.file_id}" tabindex="0" role="button" aria-label="تفاصيل ${esc(f.filename)}">
+    <div class="file-top">${ftypeIcon(f.filename)}<div style="min-width:0;flex:1"><div class="file-name">${fname(f.filename)}</div>
+      <div class="file-meta"><span>${esc(tlabel)}</span><span>${size(f.size)}</span><span>${dateTime(f.uploaded_at)}</span></div></div></div>
+    <div class="file-mid">${f.tampered ? `<span class="chip red"><i></i>رُصد تعديل</span>` : `<span class="chip teal"><i></i>مشفّر وسليم</span>`}<span class="chip cyan">AES-256-GCM</span><span class="chip violet">مفتاح v${f.key_version}</span></div>
+    <div class="file-foot">${f.authorized.length ? `<div class="stack">${f.authorized.map(u => av(u, "sm")).join("")}</div><span class="faint" style="font-size:12px">${f.authorized.length} مصرّح</span>` : `<span class="faint" style="font-size:12px">لم يُشارك بعد</span>`}
+      ${f.owner === me ? `<button class="btn ghost sm end" data-share="${f.file_id}">${I.share}مشاركة</button>` : f.has_access ? `<button class="btn ghost sm end" data-open="${f.file_id}">فتح</button>` : ""}</div>
+  </article>`;
+}
+function bindFileCards(root = document){
+  root.querySelectorAll("[data-file]").forEach(el => {
+    el.onclick = e => { if(e.target.closest("button")) return; openDrawer(el.dataset.file); };
+    el.onkeydown = e => { if(e.key === "Enter" && !e.target.closest("button")) openDrawer(el.dataset.file); };
+  });
+  root.querySelectorAll("[data-share]").forEach(b => b.onclick = () => shareModal(b.dataset.share));
+  root.querySelectorAll("[data-open]").forEach(b => b.onclick = () => doOpen(b.dataset.open, b));
+}
+
+/* access orbit: file at the centre, every account on the ring */
+function accessOrbit(f){
+  const users = ["alice","bob","carol","eve"], cx = 150, cy = 128, R = 84;
+  const pos = users.map((u, i) => { const a = -Math.PI/2 + i * Math.PI/2; return {u, x:cx + R*Math.cos(a), y:cy + R*Math.sin(a)}; });
+  const links = pos.map(p => { const owner = p.u === f.owner, ok = owner || f.authorized.includes(p.u);
+    return `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${owner ? "#FACC15" : ok ? "#22D3EE" : "rgba(148,197,255,.18)"}" stroke-width="${ok ? 1.8 : 1}" ${ok ? "" : 'stroke-dasharray="3 5"'} ${ok ? 'style="filter:drop-shadow(0 0 4px #22D3EE)"' : ""}/>`; }).join("");
+  const nodes = pos.map(p => { const owner = p.u === f.owner, ok = owner || f.authorized.includes(p.u), c = PEOPLE[p.u].c;
+    return `<g><circle cx="${p.x}" cy="${p.y}" r="19" fill="#0A1426" stroke="${ok ? c : "rgba(148,197,255,.25)"}" stroke-width="${ok ? 2 : 1}" ${ok ? "" : 'stroke-dasharray="3 3"'}/><text x="${p.x}" y="${p.y + 4.5}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="13" font-weight="600" fill="${ok ? c : "#64748B"}">${p.u[0].toUpperCase()}</text>
+      <text x="${p.x}" y="${p.y + (p.y > cy ? 36 : -27)}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="10.5" fill="${ok ? "#E6EDF7" : "#64748B"}">${p.u}${owner ? " · owner" : ok ? "" : " · no key"}</text></g>`; }).join("");
+  return `<svg width="300" height="262" viewBox="0 0 300 262" role="img" aria-label="خريطة الصلاحيات">
+    <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="rgba(148,197,255,.1)" stroke-dasharray="2 6"/>${links}
+    <rect x="${cx-22}" y="${cy-22}" width="44" height="44" rx="12" fill="#0E1A30" stroke="${f.tampered ? "#F43F5E" : "#2DD4BF"}" stroke-width="1.8"/>
+    <path d="M${cx-7} ${cy-1}h14v10h-14z M${cx-4} ${cy-1}v-3a4 4 0 0 1 8 0v3" fill="none" stroke="${f.tampered ? "#F43F5E" : "#2DD4BF"}" stroke-width="1.7"/>${nodes}</svg>`;
+}
+function openDrawer(fid, silent){
+  const f = S.files.find(x => x.file_id === fid);
+  if(!f){ closeAll(); return; }
+  drawerFile = fid;
+  const own = f.owner === me, [tlabel] = ftype(f.filename);
+  $("#drawer").innerHTML = `
+    <div class="drawer-head">${ftypeIcon(f.filename)}<div style="flex:1;min-width:0"><h2>${fname(f.filename)}</h2><div class="faint" style="font-size:12.5px">${esc(tlabel)} · ${size(f.size)} · ${dateTime(f.uploaded_at)}</div></div><button class="icon-btn" id="dClose" aria-label="إغلاق">${I.x}</button></div>
+    <div class="drawer-body">
+      ${f.tampered ? `<div class="note red">${I.warn}<div>تغيّر النص المشفّر لهذا الملف في السحابة. وسم المصادقة لن يطابق، وأي محاولة فتح ستُرفض عند المرحلة 7.</div></div>` : ""}
+      <section><div class="block-title">التشفير <span class="en">Encryption</span></div>
+        <div class="specs">
+          <div class="spec"><small>الخوارزمية</small><b class="mono">AES-256-GCM</b></div>
+          <div class="spec"><small>طول المفتاح</small><b>256 بت</b></div>
+          <div class="spec"><small>Nonce (IV) فريد</small><b class="mono" style="font-size:11px">${f.IV}</b></div>
+          <div class="spec"><small>وسم المصادقة</small><b>128 بت · ${f.tampered ? '<span style="color:#FB7185">لا يطابق</span>' : '<span style="color:var(--teal)">مطابق</span>'}</b></div>
+          <div class="spec"><small>حجم النص المشفّر</small><b>${f.C_len} بايت</b></div>
+          <div class="spec"><small>مكان التشفير</small><b>جهاز المالك</b></div>
+        </div></section>
+      <section><div class="block-title">${I.key.replace(/20/g,"14")}مفتاح الملف <span class="en">File key · v${f.key_version}</span></div>
+        <div class="keybox"><div class="masked"><span>•••• •••• •••• •••• ••••</span>${I.lock.replace(/22/g,"16")}</div>
+          <p class="faint" style="font-size:12px;margin:8px 0 10px">مفتاح AES لا يُعرض ولا يُخزَّن بشكله الصريح. ما يلي بصمات SHA-256 لنسخه المغلّفة بـ RSA-OAEP لكل مستخدم مصرّح:</p>
+          ${Object.entries(f.wk_fingerprints).map(([u, h]) => `<div class="fp-row">${av(u,"sm")}<span>${who(u)}${u === f.owner ? ' <span class="faint">(المالك)</span>' : ""}</span><span class="mono">${h}</span></div>`).join("")}
+        </div></section>
+      <section><div class="block-title">خريطة الصلاحيات <span class="en">Access Control</span></div>
+        <div class="orbit-wrap">${accessOrbit(f)}</div>
+        <div>${f.authorized.length ? f.authorized.map(u => `<div class="member">${av(u,"sm")}<div class="who"><b>${u}</b><small>${PEOPLE[u].dept} · مفتاح مغلّف ساري</small></div>${own ? `<button class="btn attack sm" data-revoke="${u}">Revoke Access</button>` : ""}</div>`).join("") : `<p class="faint" style="font-size:13px;margin:0">لا يملك أحد غير المالك مفتاحًا لهذا الملف.</p>`}</div>
+        ${own ? `<button class="btn ghost sm" id="dShare" style="margin-top:10px">${I.share}مشاركة مع مستخدم آخر</button>` : ""}</section>
+      <section><div class="block-title">${I.activity.replace(/18/g,"14")}آخر نشاط <span class="en">Activity</span></div>
+        <div class="tl">${f.events.length ? f.events.map(e => `<div class="tl-item"><span class="tl-dot" style="color:${evColor(e.event)}"><i></i></span><div><b style="font-weight:500">${EVENT[e.event] || e.event}</b><small>${who(e.user)}${e.detail ? ` · <span class="mono">${esc(e.detail)}</span>` : ""}</small></div><time>${clock(e.time)}</time></div>`).join("") : `<p class="faint" style="margin:0">لا يوجد نشاط.</p>`}</div></section>
+      ${!own && f.has_access ? `<button class="btn primary" id="dOpen">فتح الملف</button>` : ""}
+    </div>`;
+  $("#dClose").onclick = closeAll;
+  if($("#dShare")) $("#dShare").onclick = () => shareModal(fid);
+  if($("#dOpen")) $("#dOpen").onclick = e => doOpen(fid, e.currentTarget);
+  $("#drawer").querySelectorAll("[data-revoke]").forEach(b => b.onclick = () => revokeModal(fid, b.dataset.revoke));
+  if(!silent){ $("#drawer").classList.add("open"); $("#scrim").classList.add("open"); }
+}
+
+/* =========================================================================
+   Modals
+   ========================================================================= */
+function modal(html, cls = ""){
+  const m = $("#modal"); m.className = `modal ${cls}`; m.innerHTML = html;
+  requestAnimationFrame(() => m.classList.add("open")); $("#scrim").classList.add("open");
+  const x = m.querySelector("[data-close]"); if(x) x.onclick = closeModal;
+  setTimeout(() => { const f = m.querySelector(".btn.primary, .btn.danger, button"); if(f) f.focus(); }, 60);
+}
+function closeModal(){ if(busy) return; $("#modal").classList.remove("open"); if(!$("#drawer").classList.contains("open")) $("#scrim").classList.remove("open"); }
+function closeAll(){ if(busy) return; drawerFile = null; ["#drawer","#modal","#scrim"].forEach(s => $(s).classList.remove("open")); }
+$("#scrim").onclick = closeAll;
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeAll(); });
+const xBtn = '<button class="icon-btn x" data-close aria-label="إغلاق">' + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+
+function switchModal(){
+  modal(`<div class="m-head"><div class="m-ic">${I.swap}</div><div><h2>تبديل الحساب</h2><p>سيُسجَّل خروجك من ${who(me)} ويُفتح الحساب المختار.</p></div>${xBtn}</div>
+    <div class="m-body"><div class="pick">${Object.keys(PEOPLE).map(u => `<button data-u="${u}" aria-pressed="${u === me}" ${u === me ? "disabled" : ""}>${av(u)}<div><b>${u}</b><small>${PEOPLE[u].role}</small></div></button>`).join("")}</div></div>
+    <div class="m-foot"><button class="btn ghost" id="mLogout">${I.logout}تسجيل الخروج</button></div>`);
+  $("#modal").querySelectorAll("[data-u]").forEach(b => b.onclick = () => { closeAll(); login(b.dataset.u); });
+  $("#mLogout").onclick = logout;
+}
+function shareModal(fid){
+  const f = S.files.find(x => x.file_id === fid); if(!f) return;
+  const options = S.users.filter(u => u !== me);
+  let pick = options.find(u => !f.authorized.includes(u) && u !== "eve") || options.find(u => !f.authorized.includes(u));
+  modal(`<div class="m-head"><div class="m-ic">${I.share.replace(/16/g,"22")}</div><div><h2>مشاركة ${fname(f.filename)}</h2><p>يُغلَّف مفتاح الملف بالمفتاح العام للمستلم، ويُوقَّع الطلب رقميًا باسمك.</p></div>${xBtn}</div>
+    <div class="m-body"><div class="block-title">المستلم</div>
+      <div class="pick" id="pickR">${options.map(u => { const has = f.authorized.includes(u); return `<button data-u="${u}" aria-pressed="${u === pick}" ${has ? "disabled" : ""}>${av(u)}<div><b>${u}</b><small>${has ? "يملك صلاحية" : PEOPLE[u].dept}</small></div></button>`; }).join("")}</div>
+      <div class="note" style="margin-top:14px">${I.info}<div>سيحمل الطلب <span class="mono">Req = {FileID, S, R, WK_R, MID, TS}</span> مع توقيع <span class="mono">RSA-PSS</span> على <span class="mono">SHA-256(Req)</span>. معرّف MID فريد ووقت TS يمنعان إعادة استخدامه.</div></div>
+      <div class="note warn hidden" id="eveWarn" style="margin-top:10px">${I.warn}<div>eve حساب غير موثوق. المشاركة معها ستمنحها مفتاحًا حقيقيًا للملف.</div></div></div>
+    <div class="m-foot"><button class="btn ghost" data-close2>إلغاء</button><button class="btn primary" id="mShare" ${pick ? "" : "disabled"}>${I.share}إرسال طلب موقّع</button></div>`);
+  const upd = () => { $("#modal").querySelectorAll("#pickR [data-u]").forEach(b => b.setAttribute("aria-pressed", b.dataset.u === pick)); $("#eveWarn").classList.toggle("hidden", pick !== "eve"); $("#mShare").disabled = !pick; };
+  $("#modal").querySelectorAll("#pickR [data-u]").forEach(b => b.onclick = () => { pick = b.dataset.u; upd(); });
+  $("[data-close2]").onclick = closeModal; upd();
+  $("#mShare").onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spinner"></span>تغليف المفتاح والتوقيع…';
+    try { const r = await api("/api/share", {user: me, file_id: fid, recipient: pick}); closeModal();
+      toast(`أُرسل طلب موقّع إلى ${who(pick)} · MID <span class="mono">${r.MID.slice(0,8)}</span>`, "ok", switchTo(pick, "shared")); }
+    catch(err){ fail(err); b.disabled = false; b.innerHTML = `${I.share}إرسال طلب موقّع`; }
+    refresh(true);
+  };
+}
+function revokeModal(fid, u){
+  const f = S.files.find(x => x.file_id === fid); if(!f) return;
+  modal(`<div class="m-head"><div class="m-ic red">${I.shieldX}</div><div><h2>سحب صلاحية ${who(u)}</h2><p>Revoke Access لملف ${fname(f.filename)}</p></div>${xBtn}</div>
+    <div class="m-body" style="display:grid;gap:10px">
+      <div class="note">${I.key.replace(/20/g,"16")}<div>سيُحذف المفتاح المغلّف لـ ${who(u)}، ويُولَّد مفتاح جديد <b>v${f.key_version + 1}</b>، ويُعاد تشفير الملف ويُغلَّف المفتاح لبقية المصرّح لهم فقط. أي طلب معلّق لـ ${who(u)} سيُرفض عند فحص الصلاحية.</div></div>
+      <div class="note warn">${I.warn}<div>النسخ التي سبق أن فتحها أو نزّلها ${who(u)} على جهازه <b>لا يمكن استرجاعها</b>. سحب الصلاحية يحمي النسخ المستقبلية فقط.</div></div></div>
+    <div class="m-foot"><button class="btn ghost" data-close2>إلغاء</button><button class="btn danger" id="mRevoke">${I.shieldX.replace(/24/g,"16")}سحب الصلاحية وتدوير المفتاح</button></div>`);
+  $("[data-close2]").onclick = closeModal;
+  $("#mRevoke").onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spinner"></span>إعادة التشفير…';
+    try { const r = await api("/api/revoke", {user: me, file_id: fid, target: u}); closeModal(); toast(`سُحبت صلاحية ${who(u)} · المفتاح الآن v${r.key_version}`, "ok"); }
+    catch(err){ fail(err); closeModal(); }
+    refresh(true);
+  };
+}
+function resetModal(){
+  modal(`<div class="m-head"><div class="m-ic amber">${I.warn}</div><div><h2>بدء عرض جديد</h2><p>Start New Demo</p></div>${xBtn}</div>
+    <div class="m-body"><div class="note warn">${I.warn}<div>ستُحذف كل الملفات وطلبات المشاركة والسجلات والتنبيهات، وتُولَّد أزواج مفاتيح RSA-3072 جديدة لكل المستخدمين. لا حاجة لإعادة تشغيل الخادم.</div></div></div>
+    <div class="m-foot"><button class="btn ghost" data-close2>إلغاء</button><button class="btn primary" id="mReset">بدء من جديد</button></div>`);
+  $("[data-close2]").onclick = closeModal;
+  $("#mReset").onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spinner"></span>توليد المفاتيح…';
+    try { await api("/api/reset", {}); Object.keys(lastAttack).forEach(k => delete lastAttack[k]); closeAll(); logFilter = "all"; logUser = "all"; location.hash = "files"; login("alice"); }
+    catch(err){ fail(err); b.disabled = false; b.textContent = "بدء من جديد"; }
+  };
+}
+
+/* ---------- Cloud Inspector ---------- */
+function inspectorModal(){
+  const recs = S.cloud;
+  modal(`<div class="m-head"><div class="m-ic">${I.cloud}</div><div><h2>Cloud Inspector</h2><p>ما تحتفظ به السحابة فعليًا لكل ملف، كما يراه أي شخص يخترق التخزين.</p></div>${xBtn}</div>
+    <div class="m-body">
+      <div class="absent"><div>${I.x.replace(/18/g,"15")}لا يوجد ملف أصلي</div><div>${I.x.replace(/18/g,"15")}لا يوجد مفتاح AES صريح</div><div>${I.x.replace(/18/g,"15")}لا توجد مفاتيح خاصة</div></div>
+      <div class="insp">${recs.length ? recs.map(r => `<div class="insp-rec ${r.tampered ? "bad" : ""}">
+        <div class="insp-head">${ftypeIcon(r.filename).replace('class="ftype"','class="ftype" style="width:30px;height:36px"')}<b>${fname(r.filename)}</b><span class="faint" style="font-size:12px">المالك ${who(r.owner)}</span>
+          <span style="margin-inline-start:auto;display:flex;gap:6px">${r.tampered ? '<span class="chip red"><i></i>Ciphertext modified</span>' : '<span class="chip teal"><i></i>Intact</span>'}<span class="chip violet">key v${r.key_version}</span></span></div>
+        <div class="block-title">النص المشفّر C <span class="en">first 96 of ${r.C_len} bytes</span></div>
+        <div class="hexdump">${hexBlock(r.C_head)}\n<span class="off">….</span></div>
+        <div class="insp-grid"><div class="kv"><small>Nonce / IV (96-bit)</small><span class="mono">${r.IV}</span></div><div class="kv"><small>GCM Authentication Tag (128-bit)</small><span class="mono">${r.tag}</span></div></div>
+        <div class="block-title" style="margin-top:12px">المفاتيح المغلّفة بـ RSA-OAEP <span class="en">Wrapped keys · unusable without the user's private key</span></div>
+        <div class="insp-grid">${Object.entries(r.wrapped_keys).map(([u, k]) => `<div class="kv"><small>WK_${u} · ${k.len} bytes · fp ${k.fp}</small><span class="mono">${k.head}…</span></div>`).join("")}</div>
+      </div>`).join("") : `<div class="empty"><p>السحابة فارغة. ارفع ملفًا أولًا.</p></div>`}</div>
+    </div>`, "mid");
+}
+
+/* ---------- Encryption visualization (upload) ---------- */
+function scramble(el, target, ms = 1300){
+  return new Promise(res => {
+    if(REDUCED){ el.textContent = target; return res(); }
+    const hex = "0123456789abcdef", t0 = performance.now();
+    (function frame(now){
+      const k = Math.min(1, (now - t0) / ms), fixed = Math.floor(target.length * k);
+      let out = target.slice(0, fixed);
+      for(let i = fixed; i < target.length; i++) out += target[i] === " " || target[i] === "\n" ? target[i] : hex[(Math.random()*16)|0];
+      el.textContent = out;
+      if(k < 1) requestAnimationFrame(frame); else res();
+    })(t0);
+  });
+}
+async function encryptionModal(file, bytes, result){
+  const head = Array.from(bytes.slice(0, 48)).map(b => b.toString(16).padStart(2,"0")).join("").match(/.{1,2}/g)?.join(" ") || "";
+  const preview = textPreview(bytes, 160);
+  const STEPS = [["توليد مفتاح الملف","AES-256 عشوائي"],["توليد Nonce فريد","96-bit"],["التشفير وحساب الوسم","AES-256-GCM + Tag"],["تغليف المفتاح","RSA-OAEP"],["رفع النص المشفّر فقط","Ciphertext → Cloud"]];
+  busy = true;
+  modal(`<div class="m-head"><div class="m-ic">${I.lock}</div><div><h2>تشفير ${fname(file.name)}</h2><p>Encryption Visualization · ${size(file.size)}</p></div></div>
+    <div class="m-body">
+      <div class="enc-stage">
+        <div class="enc-pane"><h4><span>النص الأصلي على جهازك</span><span class="en">Plaintext</span></h4><pre>${preview ? `<span dir="auto" style="display:block;font-family:var(--font);font-size:13px;line-height:1.7;color:var(--text);text-align:start;direction:rtl;unicode-bidi:plaintext">${esc(preview)}</span>\n` : ""}<span style="color:var(--text-3)">${head}</span></pre></div>
+        <div class="enc-core"><div class="beam"></div><div class="lock">${I.lock}</div></div>
+        <div class="enc-pane cipher"><h4><span>ما يصل إلى السحابة</span><span class="en">Ciphertext</span></h4><pre id="encOut">…</pre></div>
+      </div>
+      <div class="enc-steps" id="encSteps">${STEPS.map(([a,b]) => `<div class="enc-step"><span class="st"></span><b>${a}</b><small class="mono">${b}</small></div>`).join("")}</div>
+      <div class="enc-result hidden" id="encRes">
+        <div class="kv"><small>Nonce / IV</small><span class="mono">${result.IV}</span></div>
+        <div class="kv"><small>GCM Tag</small><span class="mono">${result.tag}</span></div>
+        <div class="kv"><small>بصمة مفتاحك المغلّف</small><span class="mono">${result.wk_fp}</span></div>
+      </div>
+    </div>
+    <div class="m-foot"><button class="btn primary" id="encDone" disabled>تم · عرض الملف</button></div>`, "mid");
+  const steps = [...document.querySelectorAll("#encSteps .enc-step")];
+  for(let i = 0; i < steps.length; i++){
+    steps[i].className = "enc-step run"; await sleep(380);
+    if(i === 2) await scramble($("#encOut"), result.C_head.match(/.{1,2}/g).join(" ") + ` …\n(${result.C_len} bytes)`);
+    steps[i].className = "enc-step done"; steps[i].querySelector(".st").textContent = "✓";
+  }
+  $("#encRes").classList.remove("hidden");
+  busy = false;
+  const d = $("#encDone"); d.disabled = false; d.focus();
+  d.onclick = () => { closeModal(); openDrawer(result.file_id); };
+}
+
+/* =========================================================================
+   C. Security verification pipeline
+   ========================================================================= */
+function pipelineHTML(){
+  return `<div class="pipe"><div class="pipe-track"><div class="pipe-fill" id="pFill"></div></div>
+    <div class="stages">${CHECKS.map((c, i) => `<div class="stage pending" data-k="${c.k}"><div class="node"><span>${i + 1}</span></div>
+      <div class="stage-body"><b>${c.ar}</b><span class="en">${c.en}</span><p>${c.d}</p><span class="state">PENDING</span><div class="result"></div></div></div>`).join("")}</div></div>
+    <div class="vaults"><div class="vault" id="vKey">${I.lock.replace(/22/g,"18")}<span>خزنة المفتاح مقفلة: لا يُفك مفتاح الملف قبل نجاح الفحوصات 1 إلى 5</span></div><div class="vault file" id="vFile">${I.lock.replace(/22/g,"18")}<span>الملف مقفل حتى نجاح الفحص 7</span></div></div>`;
+}
+function setStage(k, st, result){
+  const el = document.querySelector(`.stage[data-k="${k}"]`); if(!el) return;
+  el.className = `stage ${st}`;
+  el.querySelector(".state").textContent = {pending:"PENDING", checking:"CHECKING", passed:"PASSED", failed:"FAILED", skipped:"NOT RUN"}[st];
+  if(st === "passed") el.querySelector(".node span").innerHTML = I.check;
+  if(st === "failed") el.querySelector(".node span").innerHTML = I.x.replace(/18/g,"22");
+  if(result !== undefined) el.querySelector(".result").textContent = result;
+}
+async function animatePipeline(r){
+  const by = Object.fromEntries((r.trace || []).map(t => [t.step, t]));
+  const fill = $("#pFill");
+  for(let i = 0; i < CHECKS.length; i++){
+    const c = CHECKS[i], res = by[c.k];
+    if(!res){ for(let j = i; j < CHECKS.length; j++) setStage(CHECKS[j].k, "skipped", "لم يُنفَّذ"); break; }
+    setStage(c.k, "checking"); fill.style.width = `${(i / (CHECKS.length - 1)) * 100}%`;
+    await sleep(620);
+    setStage(c.k, res.ok ? "passed" : "failed", res.detail || "");
+    if(!res.ok){ fill.classList.add("fail"); if(i < 5) { $("#vKey").className = "vault denied"; $("#vKey span").textContent = "خزنة المفتاح بقيت مقفلة: لم يُفك مفتاح الملف"; } $("#vFile").className = "vault file denied"; $("#vFile span").textContent = "لم يُفتح الملف"; continue; }
+    if(c.k === "access"){ $("#vKey").className = "vault open"; $("#vKey").innerHTML = `${I.unlock.replace(/22/g,"18")}<span>نجحت الفحوصات 1 إلى 5: سُمح بفك مفتاح الملف</span>`; await sleep(250); }
+    if(c.k === "decrypt"){ $("#vFile").className = "vault file open"; $("#vFile").innerHTML = `${I.unlock.replace(/22/g,"18")}<span>نجحت الفحوصات السبعة: فُتح الملف</span>`; fill.style.width = "100%"; }
+  }
+}
+async function verifyModal(r){
+  const q = r.req || {};
+  busy = true;
+  modal(`<div class="m-head"><div class="m-ic">${I.shield}</div><div><h2>فحص أمان الطلب</h2><p>Security Verification Pipeline · طلب من ${who(q.S)} لفتح ${fname(q.filename)}</p></div></div>
+    <div class="m-body">
+      <div class="packet"><span>المرسل S <b class="mono">${esc(q.S)}</b></span><span>المستلم R <b class="mono">${esc(q.R)}</b></span><span>MID <b class="mono">${esc((q.MID || "").slice(0,13))}…</b></span><span>TS <b class="mono">${q.TS ? clock(q.TS) : ""}</b></span><span>σ fp <b class="mono">${esc(q.sigma_fp || "")}</b></span>${q.origin && q.origin !== "platform" ? `<span class="planted">⚠ وضع العرض: ${planted(q.origin)}</span>` : ""}</div>
+      ${pipelineHTML()}<div id="vOutcome"></div>
+    </div><div class="m-foot" id="vFoot"></div>`, "wide");
+  await sleep(250);
+  await animatePipeline(r);
+  busy = false;
+  if(r.ok){
+    const bytes = Uint8Array.from(atob(r.content_b64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes]));
+    const text = textPreview(bytes, 1200);
+    $("#vOutcome").innerHTML = `<div class="outcome ok"><div class="big">${I.check}</div><div style="flex:1;min-width:0"><h3>تم التحقق بنجاح · Access Granted</h3>
+      <p>اجتاز الطلب الفحوصات السبعة بالترتيب. فُك مفتاح الملف بعد الفحص 5، وفُتح الملف بعد تطابق وسم المصادقة في الفحص 7.</p>${text ? `<pre>${esc(text)}</pre>` : ""}</div></div>`;
+    $("#vFoot").innerHTML = `<button class="btn ghost" data-close2>إغلاق</button><a class="btn primary" href="${url}" download="${esc(r.filename)}">تنزيل الملف</a>`;
+  } else {
+    const st = r.failed_step, c = CHECKS.find(x => x.k === st);
+    $("#vOutcome").innerHTML = `<div class="outcome bad"><div class="big">${I.shieldX}</div><div><h3>رُفض الطلب · Rejected</h3>
+      <p><b>المرحلة ${stageNo(st)}: ${c ? c.ar : ""}</b> <span class="en">${c ? c.en : ""}</span></p><p>${REJECT[r.event] || EVENT[r.event] || r.event}</p>
+      <p class="faint" style="font-size:12.5px">لم يُفك مفتاح الملف، وسُجّل الحدث <span class="mono">Log(${esc(r.event)})</span> في مركز الأمان.</p></div></div>`;
+    $("#vFoot").innerHTML = `<button class="btn ghost" id="toSec">عرض في مركز الأمان</button><button class="btn primary" data-close2>حسنًا</button>`;
+    $("#toSec").onclick = () => { closeAll(); location.hash = "security"; };
+  }
+  $("[data-close2]").onclick = closeModal;
+}
+
+/* =========================================================================
+   B. Shared with me
+   ========================================================================= */
+function viewShared(){
+  const avail = S.files.filter(f => f.owner !== me && f.has_access);
+  $("#page").innerHTML = `
+    <div class="section-title" style="margin-top:0"><h2>طلبات مشاركة جديدة</h2><span class="en">Incoming requests</span><span class="end chip cyan">${S.inbox.length} بانتظار التحقق</span></div>
+    ${S.inbox.length ? `<div class="packets">${S.inbox.map(r => { const pl = r.origin !== "platform";
+      return `<article class="glass req ${pl ? "planted" : ""}"><span class="seal" title="موقّع بـ RSA-PSS">σ</span>
+        <div class="req-top">${av(r.S)}<div><b>${esc(r.S)}</b><div class="faint" style="font-size:12px">${PEOPLE[r.S]?.dept || ""}</div></div></div>
+        <div class="req-file">${fname(r.filename)}</div>
+        <div class="req-meta"><span>أُرسل <b>${ago(r.sent)}</b></span><span>TS <b class="mono">${clock(r.TS)}</b></span><span>MID <b class="mono">${esc(r.MID.slice(0,8))}</b></span><span>σ fp <b class="mono">${esc(r.sigma_fp.slice(0,8))}</b></span></div>
+        ${pl ? `<div class="planted-note">${I.warn.replace(/18/g,"14")}وضع العرض: ${planted(r.origin)}</div>` : ""}
+        <div class="req-foot"><span class="chip amber"><i></i>بانتظار التحقق</span><button class="btn primary sm" data-proc="${r.id}">${I.shield.replace(/22/g,"15")}Review &amp; Verify</button></div></article>`; }).join("")}</div>`
+      : `<div class="glass empty"><div class="ic">${I.inbox}</div><h3>لا توجد طلبات جديدة</h3><p>عندما يشارك أحد ملفًا مع ${who(me)} سيصل طلب موقّع رقميًا هنا، ويمر بالفحوصات السبعة قبل فتحه.</p></div>`}
+    <div class="section-title"><h2>الملفات المتاحة لك</h2><span class="en">Accessible files</span></div>
+    ${avail.length ? `<div class="files">${avail.map(fileCard).join("")}</div>` : `<div class="glass empty" style="padding:26px"><p style="margin:0">لا توجد ملفات متاحة حاليًا. تظهر هنا الملفات التي تملك لها مفتاحًا مغلّفًا ساريًا.</p></div>`}
+    <div class="section-title"><h2>سجل الطلبات</h2><span class="en">Request history</span></div>
+    <div class="glass hist">${S.history.length ? S.history.map(h => `<div class="hist-row"><span class="hist-ic ${h.ok ? "ok" : "bad"}">${h.ok ? I.check.replace(/22/g,"16") : I.x.replace(/18/g,"15")}</span>
+      <div style="min-width:0"><b>${fname(h.filename)}</b><small>من ${who(h.S)} · ${h.ok ? "مقبول · فُتح الملف" : `مرفوض عند المرحلة ${stageNo(h.failed_step)}: ${EVENT[h.event] || h.event}`}${h.origin !== "platform" ? ` · <span style="color:#FB7185">${planted(h.origin)}</span>` : ""}</small></div>
+      <span class="chip ${h.ok ? "teal" : "red"}">${h.ok ? "Accepted" : "Rejected"} · <span class="mono" style="font-size:10.5px">${clock(h.time)}</span></span></div>`).join("") : `<div class="empty" style="padding:24px"><p style="margin:0">لم تتم مراجعة أي طلب بعد.</p></div>`}</div>`;
+  $("#page").querySelectorAll("[data-proc]").forEach(b => b.onclick = () => doProcess(b.dataset.proc, b));
+  bindFileCards($("#page"));
+}
+
+/* =========================================================================
+   D. Security Center
+   ========================================================================= */
+function timelineChart(events, alerts){
+  const W = 760, H = 220, LBL = 112, PL = 18, T = 26, lanes = [["عمليات","#60A5FA"],["وصول ناجح","#2DD4BF"],["محاولات محظورة","#F43F5E"]];
+  if(!events.length) return `<div class="empty" style="padding:30px"><p style="margin:0">لا توجد أحداث بعد.</p></div>`;
+  const t0 = Math.min(...events.map(e => e.time)), t1 = Math.max(S.now, ...events.map(e => e.time)), span = Math.max(30, t1 - t0);
+  const right = W - LBL, X = t => right - ((t - t0) / span) * (right - PL);     // RTL reading: newest on the left
+  const laneOf = e => e.event === "access_success" ? 1 : NEUTRAL.has(e.event) ? 0 : 2;
+  const Y = i => T + 24 + i * 56, ticks = 4, tk = [...Array(ticks + 1)].map((_, i) => t0 + span * i / ticks);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="الخط الزمني لنشاط التهديدات">
+    ${tk.map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${H - 28}" stroke="rgba(148,197,255,.07)"/><text x="${X(t)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#64748B" font-family="JetBrains Mono,monospace">${clock(t)}</text>`).join("")}
+    ${lanes.map(([n, c], i) => `<line x1="${PL}" x2="${right}" y1="${Y(i)}" y2="${Y(i)}" stroke="rgba(148,197,255,.12)"/><circle cx="${W - 10}" cy="${Y(i)}" r="4" fill="${c}"/><text x="${W - 22}" y="${Y(i) + 4}" text-anchor="end" font-size="12" font-weight="500" fill="#C9D5E6" font-family="IBM Plex Sans Arabic,sans-serif">${n}</text>`).join("")}
+    ${alerts.map(a => { const c = a.severity === "HIGH" ? "#F43F5E" : a.severity === "ANOMALY" ? "#A78BFA" : "#F59E0B", x = X(a.time); return `<line x1="${x}" x2="${x}" y1="${T}" y2="${H - 28}" stroke="${c}" stroke-opacity=".45" stroke-dasharray="3 4"/><path d="M${x} ${T + 2}l-5 -9h10z" fill="${c}"><title>${a.severity}: ${EVENT[a.event] || a.event}</title></path>`; }).join("")}
+    ${events.map(e => { const i = laneOf(e), c = evColor(e.event); return `<circle cx="${X(e.time).toFixed(1)}" cy="${Y(i)}" r="${i === 2 ? 6.5 : 5.5}" fill="${c}" fill-opacity=".9" stroke="#070D1A" stroke-width="1.5" style="filter:drop-shadow(0 0 4px ${c})"><title>${clock(e.time)} · ${EVENT[e.event] || e.event} · ${e.user}</title></circle>`; }).join("")}
+    <text x="${PL}" y="14" font-size="10.5" fill="#64748B" font-family="IBM Plex Sans Arabic,sans-serif">الأحدث</text><text x="${right}" y="14" text-anchor="end" font-size="10.5" fill="#64748B" font-family="IBM Plex Sans Arabic,sans-serif">الأقدم</text>
+  </svg>`;
+}
+function breakdownChart(by){
+  const rows = ["invalid_signature","replay","tamper_detected","expired_request","access_denied","misdirected_request"].map(k => [k, by[k] || 0]);
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return `<div style="display:grid;gap:10px">${rows.map(([k, v]) => `<div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>${EVENT[k]}</span><span class="mono" style="color:${v ? evColor(k) : "var(--text-3)"}">${v}</span></div>
+    <div style="height:8px;border-radius:6px;background:rgba(148,197,255,.08);overflow:hidden"><div style="height:100%;width:${(v/max*100).toFixed(1)}%;background:${evColor(k)};border-radius:6px;box-shadow:0 0 10px ${evColor(k)};transition:width .6s var(--ease)"></div></div></div>`).join("")}</div>`;
+}
+function detectorPanel(){
+  const A = S.anomaly;
+  if(!A || !A.enabled) return `<div class="glass panel"><div class="panel-head"><h3>كاشف السلوك الذكي</h3><span class="en">Behavioural Detector</span></div>
+    <div class="note warn">${I.warn}<div>الكاشف غير مفعّل: ملف <span class="mono">anomaly_training.csv</span> غير موجود. شغّل <span class="mono">python evaluation/run.py</span> ثم أعد تشغيل الخادم.</div></div></div>`;
+  const users = S.users.map(u => [u, A.users[u]]);
+  const top = Math.max(0.8, ...users.map(([, v]) => v ? v.score : 0)), pct = x => (Math.min(x, top) / top * 100).toFixed(1);
+  return `<div class="glass panel"><div class="panel-head"><h3>كاشف السلوك الذكي</h3><span class="en">Behavioural Detector · Isolation Forest</span></div>
+    <div class="ml-rows">${users.map(([u, v]) => {
+      const flag = v && v.flagged, c = !v ? "var(--text-3)" : flag ? "var(--violet)" : "var(--teal)";
+      return `<div class="ml-row">${av(u)}<div><b class="mono">${u}</b><small>${v ? `درجة الشذوذ <span class="mono">${v.score.toFixed(2)}</span> · ${v.n_events} عملية في النافذة الحالية` : "لا نشاط في النافذة الحالية"}</small>
+        <div class="ml-track" title="العتبة ${A.threshold}"><div class="ml-fill" style="width:${v ? pct(v.score) : 0}%;background:${c};box-shadow:0 0 8px ${c}"></div><span class="ml-thr" style="inset-inline-start:${pct(A.threshold)}%"></span></div>
+        ${flag ? `<ul class="ml-why">${v.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</div>
+        <span class="chip ${!v ? "dim" : flag ? "violet" : "teal"}">${!v ? "—" : flag ? "غير طبيعي" : "طبيعي"}</span></div>`; }).join("")}</div>
+    <p class="ml-foot">يقيّم نشاط كل مستخدم في نوافذ من ${A.window / 60} دقائق، ويقارنه بنمط النشاط الطبيعي الذي تعلّمه دون تسميات. الخط العمودي هو العتبة (<span class="mono">${A.threshold}</span>)، وهي أعلى ${Math.round(A.budget * 100)}% من درجات بيانات التدريب.</p></div>`;
+}
+function viewSecurity(){
+  const s = S.stats;
+  const evs = S.events.filter(e => (logFilter === "all" || !NEUTRAL.has(e.event) && e.event !== "access_success") && (logUser === "all" || e.user === logUser));
+  const recent = S.events.filter(e => !NEUTRAL.has(e.event) && e.event !== "access_success").slice(0, 7);
+  $("#page").innerHTML = `
+    <div class="kpis">
+      <div class="glass kpi c"><div class="ic">${I.activity}</div><b>${s.operations}</b><span>إجمالي العمليات</span></div>
+      <div class="glass kpi v"><div class="ic">${I.lock.replace(/22/g,"18")}</div><b>${s.encrypted_files}</b><span>ملفات مشفّرة</span></div>
+      <div class="glass kpi t"><div class="ic">${I.check.replace(/22/g,"18")}</div><b>${s.accepted}</b><span>طلبات مقبولة</span></div>
+      <div class="glass kpi r"><div class="ic">${I.x.replace(/18/g,"18")}</div><b>${s.rejected}</b><span>طلبات مرفوضة</span></div>
+      <div class="glass kpi r"><div class="ic">${I.target.replace(/22/g,"18")}</div><b>${s.attacks}</b><span>هجمات مكتشفة</span></div>
+      <div class="glass kpi a"><div class="ic">${I.warn}</div><b>${s.critical}</b><span>تنبيهات حرجة</span></div>
+      <div class="glass kpi p"><div class="ic">${I.activity}</div><b>${s.anomalies || 0}</b><span>تنبيهات سلوكية</span></div>
+    </div>
+    <div class="soc">
+      <div class="glass panel chart"><div class="panel-head"><h3>الخط الزمني لنشاط التهديدات</h3><span class="en">Threat Activity Timeline</span>
+        <div class="end legend"><span><i style="background:var(--blue)"></i>عمليات</span><span><i style="background:var(--teal)"></i>نجاح</span><span><i style="background:var(--red)"></i>محظور</span><span><i style="background:var(--red);border-radius:0;clip-path:polygon(50% 100%,0 0,100% 0)"></i>تنبيه</span></div></div>
+        ${timelineChart(S.events, S.alerts)}</div>
+      <div class="glass panel"><div class="panel-head"><h3>توزيع الاكتشافات</h3><span class="en">Detections</span></div>${breakdownChart(s.by_event)}</div>
+    </div>
+    <div class="soc">
+      <div class="glass panel"><div class="panel-head"><h3>سجل النشاط</h3><span class="en">Activity Logs</span>
+        <div class="end"><select class="select" id="logUser" style="min-width:110px;padding:5px 8px" aria-label="تصفية حسب المستخدم"><option value="all">كل المستخدمين</option>${S.users.map(u => `<option value="${u}" ${u === logUser ? "selected" : ""}>${u}</option>`).join("")}</select>
+          <div class="seg" role="group"><button data-f="all" aria-pressed="${logFilter === "all"}">الكل</button><button data-f="bad" aria-pressed="${logFilter === "bad"}">Rejected Only</button></div></div></div>
+        <div class="log-wrap">${evs.length ? `<table class="logtable"><thead><tr><th>الوقت</th><th>الحدث</th><th>المستخدم</th><th>التفاصيل</th></tr></thead><tbody>
+          ${evs.map(e => `<tr><td class="mono" style="color:var(--text-3)">${clock(e.time)}</td><td><span class="ev"><i style="background:${evColor(e.event)};box-shadow:0 0 6px ${evColor(e.event)}"></i>${EVENT[e.event] || e.event}</span></td><td class="mono">${esc(e.user)}</td><td class="mono" style="color:var(--text-3);font-size:11.5px">${esc(e.detail || "")}</td></tr>`).join("")}
+        </tbody></table>` : `<div class="empty" style="padding:30px"><p style="margin:0">لا توجد سجلات مطابقة للتصفية.</p></div>`}</div></div>
+      <div style="display:grid;gap:14px;align-content:start">
+        ${detectorPanel()}
+        <div class="glass panel"><div class="panel-head"><h3>التنبيهات الأمنية</h3><span class="en">Security Alerts</span></div>
+          ${S.alerts.length ? S.alerts.slice(0, 6).map(a => `<div class="alert ${a.severity}"><i></i><div><span class="sev">${a.severity === "HIGH" ? "CRITICAL" : a.severity === "ANOMALY" ? "ANOMALY · ML" : "FOLLOW-UP"}</span><b>${EVENT[a.event] || a.event}${a.severity === "ANOMALY" ? ` في حساب ${who(a.user)}` : ""}</b>
+            <small>${a.severity === "HIGH" ? `رُصد في حساب ${who(a.user)} أثناء الفحص` : a.severity === "ANOMALY" ? (a.reasons || []).map(esc).join(" · ") : `${S.n_fail} محاولات فاشلة من ${who(a.user)} خلال ${S.t_win} ثانية`} · <span class="mono">${clock(a.time)}</span></small></div></div>`).join("")
+            : `<div class="empty" style="padding:22px"><div class="ic">${I.shield}</div><p style="margin:0">لم يُرصد أي نشاط مشبوه.</p></div>`}
+          <p class="faint" style="font-size:11.5px;margin:10px 0 0">التنبيهات ترصد السلوك المشبوه ولا تمنع الهجوم بحد ذاتها؛ المنع يتم في الفحوصات السبعة. تنبيهات القواعد مصدرها محلل السجل، والتنبيهات السلوكية مصدرها كاشف Isolation Forest.</p></div>
+        <div class="glass panel"><div class="panel-head"><h3>أحدث الأحداث الأمنية</h3><span class="en">Recent Security Events</span></div>
+          <div class="tl">${recent.length ? recent.map(e => `<div class="tl-item"><span class="tl-dot" style="color:${evColor(e.event)}"><i></i></span><div><b style="font-weight:500">${EVENT[e.event]}</b><small>${who(e.user)}</small></div><time>${clock(e.time)}</time></div>`).join("") : `<p class="faint" style="margin:0;font-size:13px">لا توجد أحداث أمنية.</p>`}</div></div>
+      </div>
+    </div>`;
+  $("#page").querySelectorAll(".seg [data-f]").forEach(b => b.onclick = () => { logFilter = b.dataset.f; render(); });
+  $("#logUser").onchange = e => { logUser = e.target.value; render(); };
+}
+
+/* =========================================================================
+   E. Attack Simulation
+   ========================================================================= */
+function viewSimulate(){
+  const files = S.cloud;
+  const prevF = $("#simFile")?.value, prevU = $("#simUser")?.value, prevAuto = $("#simAuto") ? $("#simAuto").checked : true;
+  $("#page").innerHTML = `
+    <div class="glass sim-bar">
+      <label>الملف المستهدف<select class="select" id="simFile">${files.length ? files.map(f => `<option value="${f.file_id}">${esc(f.filename)} · ${f.owner}</option>`).join("") : `<option value="">لا توجد ملفات</option>`}</select></label>
+      <label>الضحية<select class="select" id="simUser" style="min-width:120px">${["bob","carol","alice"].map(u => `<option value="${u}">${u}</option>`).join("")}</select></label>
+      <label class="toggle"><input type="checkbox" id="simAuto" ${prevAuto ? "checked" : ""}>تحقق تلقائي من حساب الضحية</label>
+      <div class="end"><button class="btn ghost" id="simInsp">${I.cloud.replace(/24/g,"16")}Cloud Inspector</button></div>
+    </div>
+    ${files.length ? "" : `<div class="note warn" style="margin-top:14px">${I.warn}<div>لا توجد ملفات في السحابة. سجّل الدخول باسم alice وارفع ملفًا أولًا من صفحة «ملفاتي».</div></div>`}
+    <div class="attacks">${ATTACKS.map((a, i) => { const last = lastAttack[a.k];
+      return `<article class="glass atk"><div class="atk-head"><span class="atk-ic">${I.bolt}</span><div><h3>${a.ar}</h3><span class="en">${String(i + 1).padStart(2,"0")} · ${a.en}</span></div></div>
+        <p>${a.d}</p>
+        <dl class="atk-facts"><div><dt>النتيجة المتوقعة</dt><dd>${a.expect}</dd></div><div><dt>آلية الاكتشاف</dt><dd>${a.detect}</dd></div><div><dt>التنبيه الناتج</dt><dd><span class="chip ${a.alert[0] === "HIGH" ? "red" : a.alert[0] === "MEDIUM" ? "amber" : a.alert[0] === "ANOMALY" ? "violet" : "dim"}">${a.alert[0] === "LOG" ? "LOG" : a.alert[0]} · ${a.alert[1]}</span></dd></div></dl>
+        <div class="atk-foot">${last ? `<span class="last chip ${last.ok ? "red" : "teal"}">${last.ok ? "لم يُكتشف" : "اكتُشف وحُظر"} · <span class="mono">${last.t}</span></span>` : `<span class="last faint">لم يُشغَّل بعد</span>`}
+          <button class="btn attack sm" data-k="${a.k}" ${files.length ? "" : "disabled"}>${I.bolt.replace(/20/g,"15")}Simulate Attack</button></div></article>`; }).join("")}</div>`;
+  if(prevF && files.some(f => f.file_id === prevF)) $("#simFile").value = prevF;
+  if(prevU) $("#simUser").value = prevU; else $("#simUser").value = "bob";
+  $("#simInsp").onclick = inspectorModal;
+  $("#page").querySelectorAll("[data-k]").forEach(b => b.onclick = () => runAttack(b.dataset.k, b));
+}
+const STORY = {
+  legit_share: s => `${who(s.actor)} شارك الملف بطلب سليم، وفتحه المستلم بنجاح (يمكن التقاطه الآن)`,
+  captured: s => `eve التقطت الطلب من الشبكة · MID <span class="mono">${esc(s.mid.slice(0,8))}</span>`,
+  held: s => `eve احتجزت طلبًا سليمًا لمدة ${s.age} ثانية قبل تسليمه`,
+  forged: s => `eve أنشأت طلبًا يدّعي أن المرسل ${who(s.claims)} ووقّعته بمفتاحها الخاص`,
+  rewrote_r: s => `eve غيّرت المستلم R في طلب موقّع من ${who(s.from)} إلى ${who("eve")}`,
+  flipped: () => `eve قلبت أول بايت في النص المشفّر المخزّن في السحابة (C[0] XOR 0xFF)`,
+  restored: () => `أُرجع البايت المعدّل، فعاد الملف المشفّر إلى حالته الأصلية`,
+  download: () => `eve طلبت الملف من السحابة مباشرة دون مفتاح مغلّف`,
+  prep_share: s => `${who(s.actor)} شاركت الملف مع الحساب بطلب سليم، فأصبح يملك صلاحية مشروعة عليه`,
+  exfil: s => `${who(s.actor)} (حساب مخترق) فتح ${s.ok} مرة ${s.files === 1 ? "الملف المسموح له" : `${s.files} ملفات مسموحة له`} خلال ثوانٍ، ونجحت كل الطلبات في الفحوصات`,
+  burst: s => `eve كرّرت محاولات الوصول ${s.results.length} مرات متتالية: ${s.results.map(r => r === "access_denied" ? "مرفوضة" : r).join("، ")}`,
+  verified: s => `${who(s.actor)} استلم الطلب وشغّل الفحوصات السبعة عليه`,
+  waiting: s => `الطلب الآن في صندوق ${who(s.actor)} بانتظار المراجعة اليدوية`,
+  opened: s => `${who(s.actor)} حاول فتح الملف بمفتاحه المغلّف`,
+};
+async function runAttack(kind, btn){
+  const file_id = $("#simFile").value, target = $("#simUser").value, auto = $("#simAuto").checked;
+  if(!file_id){ toast("لا يوجد ملف مستهدف", "err"); return; }
+  const a = ATTACKS.find(x => x.k === kind);
+  btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span>';
+  let r;
+  try { r = await api("/api/attack", {kind, file_id, target, auto_verify: auto}); }
+  catch(e){ fail(e); btn.disabled = false; btn.innerHTML = old; return; }
+  btn.disabled = false; btn.innerHTML = old;
+  const v = r.verify;
+const mlAlert = r.alerts.find(al => al.severity === "ANOMALY");
+  if(kind === "exfiltration") lastAttack[kind] = {ok: !mlAlert, t: new Date().toLocaleTimeString("en-GB")};
+  else if(v) lastAttack[kind] = {ok: !!v.ok, t: new Date().toLocaleTimeString("en-GB")};
+  const victim = kind === "modified_request" ? "eve" : r.delivered_to || (v && v.reader) || (["unauthorized_download","bruteforce"].includes(kind) ? "cloud" : target);
+  busy = true;
+  modal(`<div class="m-head"><div class="m-ic red">${I.bolt}</div><div><h2>${a.ar}</h2><p>Attack Details · ${a.en}</p></div></div>
+    <div class="m-body">
+      <div class="arena"><div class="actor">${av("eve")}<b class="mono">eve</b><small>${kind === "exfiltration" ? `تتحكم بحساب ${esc(target)}` : "المهاجم"}</small></div>
+        <div class="wire"><span class="cloud">${I.cloud}</span><span class="pkt" id="pkt"></span><span class="shieldhit" id="hit"></span></div>
+        <div class="actor">${kind === "exfiltration" ? `<span class="av" style="background:#60A5FA">${I.cloud}</span><b>السحابة</b><small>ملفات مصرّح بها</small>` : victim === "cloud" ? `<span class="av" style="background:#60A5FA">${I.cloud}</span><b>السحابة</b><small>فحص الصلاحية</small>` : `${av(victim)}<b class="mono">${esc(victim)}</b><small>${victim === "eve" ? "الطلب المحوَّل" : "الضحية"}</small>`}</div></div>
+      <ol class="story" id="story"></ol>
+      <div id="atkResult"></div>
+    </div><div class="m-foot" id="atkFoot"></div>`, "mid");
+  await sleep(150); $("#pkt").classList.add("go"); await sleep(1500); $("#hit").classList.add("go");
+  for(const [i, s] of r.steps.entries()){ const li = document.createElement("li"); li.innerHTML = `<span class="n">${i + 1}</span><span>${(STORY[s.code] || (() => s.code))(s)}</span>`; $("#story").appendChild(li); await sleep(380); }
+  let html = "";
+  if(v && v.trace && v.trace.length && !v.cloud_level && !v.direct_open){
+    const by = Object.fromEntries(v.trace.map(t => [t.step, t]));
+    html += `<div class="block-title" style="margin-top:16px">نتيجة الفحوصات السبعة عند ${who(victim)} <span class="en">real trace from protocol.py</span></div>
+      <div class="mini-pipe">${CHECKS.map((c, i) => { const t = by[c.k], st = t ? (t.ok ? "passed" : "failed") : ""; return `<div class="mp ${st}" style="animation-delay:${i * 80}ms"><b>${t ? (t.ok ? "✓" : "✕") : i + 1}</b>${c.ar}</div>`; }).join("")}</div>`;
+  }
+  if(kind === "exfiltration"){
+    html += mlAlert
+      ? `<div class="outcome ok" style="margin-top:16px"><div class="big">${I.shield}</div><div><h3>رصده كاشف السلوك</h3><p><b>الفحوصات السبعة سمحت بكل الطلبات لأنها مصرّحة، ومحلل القواعد لم يُطلق أي تنبيه.</b></p><p>Isolation Forest أعطى الحساب ${who(target)} درجة شذوذ <span class="mono">${mlAlert.score.toFixed(2)}</span> (العتبة <span class="mono">${S.anomaly.threshold}</span>): ${(mlAlert.reasons || []).map(esc).join(" · ")}.</p></div></div>`
+      : `<div class="outcome bad" style="margin-top:16px"><div class="big">${I.warn}</div><div><h3>لم يُرصد</h3><p>لم تتجاوز درجة الشذوذ العتبة في هذه النافذة.</p></div></div>`;
+  } else if(v){
+    const st = v.failed_step, c = CHECKS.find(x => x.k === st);
+    const where = v.cloud_level ? "رفضته السحابة عند فحص الصلاحية (Access Authorization)" : v.direct_open ? `فشل عند ${who(v.reader)} في المرحلة 7: ${CHECKS[6].ar}` : c ? `رُفض عند المرحلة ${stageNo(st)}: ${c.ar}` : "";
+    html += v.ok ? `<div class="outcome bad" style="margin-top:16px"><div class="big">${I.warn}</div><div><h3>لم يُكتشف الهجوم</h3><p>نتيجة غير متوقعة: ${esc(v.event)}</p></div></div>`
+      : `<div class="outcome ok" style="margin-top:16px"><div class="big">${I.shield}</div><div><h3>اكتُشف الهجوم وحُظر</h3><p><b>${where}</b></p><p>${REJECT[v.event] || ""}${kind === "bruteforce" ? ` وأطلق محلل السجل تنبيه متابعة بعد ${S.n_fail} محاولات خلال ${S.t_win} ثانية.` : ""}</p></div></div>`;
+  } else if(r.delivered_to){
+    html += `<div class="note" style="margin-top:16px">${I.info}<div>الطلب المزروع ينتظر في صندوق ${who(r.delivered_to)}. سجّل الدخول باسمه واضغط «Review &amp; Verify» لمشاهدة الفحوصات السبعة.</div></div>`;
+  } else if(kind === "tamper" && !r.tampered){
+    html += `<div class="note" style="margin-top:16px">${I.info}<div>أُعيد الملف إلى حالته الأصلية. شغّل الهجوم مرة أخرى لتعديله.</div></div>`;
+  } else if(kind === "tamper"){
+    html += `<div class="note warn" style="margin-top:16px">${I.warn}<div>الملف معدَّل الآن في السحابة. افتحه من حساب مصرّح لمشاهدة الرفض عند المرحلة 7.</div></div>`;
+  }
+  html += `<div class="block-title" style="margin-top:16px">انعكاس الهجوم في السجلات <span class="en">Security Logs</span></div>
+    <div class="loglines">${r.events.length ? r.events.map(e => `<div><span class="t">${clock(e.time)}</span>  <span class="${e.event === "access_success" ? "ok" : NEUTRAL.has(e.event) ? "neu" : "bad"}">Log(${esc(e.event)})</span>  user=${esc(e.user)}  ${esc(e.detail || "")}</div>`).join("") : '<div class="t">— no new log entries —</div>'}
+      ${r.alerts.map(al => `<div class="al">ALERT [${al.severity}] ${esc(al.rule)}</div>`).join("")}</div>`;
+  $("#atkResult").innerHTML = html;
+  busy = false;
+  $("#atkFoot").innerHTML = `${r.delivered_to ? `<button class="btn ghost" id="goVictim">الدخول باسم ${esc(r.delivered_to)}</button>` : ""}<button class="btn ghost" id="goSec">مركز الأمان</button><button class="btn primary" data-close2>تم</button>`;
+  $("[data-close2]").onclick = closeModal;
+  $("#goSec").onclick = () => { closeAll(); location.hash = "security"; };
+  if($("#goVictim")) $("#goVictim").onclick = () => { closeAll(); location.hash = "shared"; login(r.delivered_to); };
+  refresh(true);
+}
+
+/* =========================================================================
+   Actions
+   ========================================================================= */
+async function uploadFile(file){
+  if(!file) return;
+  if(file.size > 20 * 1024 * 1024){ toast("حجم الملف أكبر من 20 ميجابايت", "err"); return; }
+  if(file.size === 0){ toast("الملف فارغ", "err"); return; }
+  let bytes;
+  try { bytes = new Uint8Array(await file.arrayBuffer()); } catch(e){ toast("تعذّرت قراءة الملف", "err"); return; }
+  let bin = ""; for(let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  try {
+    const r = await api("/api/upload", {user: me, filename: file.name, content_b64: btoa(bin)});
+    if(page !== "files") location.hash = "files";
+    await refresh(true);
+    await encryptionModal(file, bytes, r);
+  } catch(e){ busy = false; fail(e); }
+}
+function uploadSample(){
+  const text = "تقرير سري — الميزانية الربعية Q4\nإجمالي المصروفات التشغيلية: 4,250,000 ريال\nتوصية: تجميد التعاقدات الجديدة حتى نهاية الربع.\n\nهذا الملف شُفّر بـ AES-256-GCM ولا يُفتح إلا لمن يملك مفتاحًا مغلّفًا باسمه.";
+  uploadFile(new File([text], "Q4_budget_report.txt", {type:"text/plain"}));
+}
+async function doProcess(id, btn){
+  if(busy) return;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  try { const r = await api("/api/process", {user: me, item_id: id}); await verifyModal(r); }
+  catch(e){ busy = false; fail(e); }
+  refresh(true);
+}
+async function doOpen(fid, btn){
+  btn.disabled = true;
+  try {
+    const r = await api("/api/open", {user: me, file_id: fid});
+    if(r.ok){ const bytes = Uint8Array.from(atob(r.content_b64), c => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes]));
+      toast(`فُتح ${fname(r.filename)} بعد التحقق من وسم المصادقة`, "ok", {label:"تنزيل", fn:() => { const a = document.createElement("a"); a.href = url; a.download = r.filename; a.click(); }}); }
+    else toast(`تعذّر فتح الملف: ${EVENT[r.event] || r.event}`, "err");
+  } catch(e){ fail(e); }
+  btn.disabled = false; refresh(true);
+}
+
+/* =========================================================================
+   Wiring
+   ========================================================================= */
+$("#fileInput").onchange = e => { const f = e.target.files[0]; e.target.value = ""; uploadFile(f); };
+$("#menuBtn").onclick = () => $("#side").classList.toggle("open");
+$("#navInspector").onclick = e => { e.preventDefault(); $("#side").classList.remove("open"); inspectorModal(); };
+$("#navReset").onclick = e => { e.preventDefault(); $("#side").classList.remove("open"); resetModal(); };
+renderLogin();
+(() => { let u = null; try { u = localStorage.getItem("sirr_user"); } catch(_) {} if(u && PEOPLE[u]) login(u); })();
+setInterval(() => { if(me && !busy && !document.hidden && !$("#modal").classList.contains("open")) refresh(); }, 3500);
+</script>
+</body>
+</html>

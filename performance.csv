@@ -1,0 +1,11 @@
+operation,time_ms,message_size_bytes
+RSA-3072 key pair generation,170.837,N/A
+AES-256-GCM encryption (1 KB),0.003,1052
+AES-256-GCM decryption (1 KB),0.002,N/A
+AES-256-GCM encryption (1 MB),0.140,1048604
+RSA-OAEP key wrapping,0.050,384
+RSA-OAEP key unwrapping,0.999,N/A
+RSA-PSS signing of H(Req),0.997,384
+RSA-PSS verification,0.047,N/A
+"Sharing request {Req, sigma}",N/A,1301
+Full protocol run (1 KB file),2.906,N/A
